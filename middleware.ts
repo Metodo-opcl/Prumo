@@ -36,8 +36,17 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // Roda somente nas rotas que dependem de sessão (proteger /atividades e
+  // /configuracoes; redirecionar autenticados em /login e /signup). Rotas
+  // públicas (/, /styleguide, /auth/check-email) ficam fora — assim a app
+  // renderiza mesmo sem .env.local em fluxos de demo do design system.
   matcher: [
-    // tudo, exceto assets estáticos do Next, favicon e imagens públicas
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/atividades',
+    '/atividades/:path*',
+    '/configuracoes',
+    '/configuracoes/:path*',
+    '/login',
+    '/signup',
+    '/signup/:path*',
   ],
 };
