@@ -39,7 +39,6 @@ export function SignupForm() {
           <FieldText
             id="fullName"
             label="Nome completo"
-            hint="Como aparece no seu RG/CNH."
             error={fieldErr.fullName}
             autoComplete="name"
           />
@@ -47,7 +46,6 @@ export function SignupForm() {
           <FieldText
             id="companyName"
             label="Nome da construtora"
-            hint="Como aparece no seu CNPJ."
             error={fieldErr.companyName}
             autoComplete="organization"
           />
