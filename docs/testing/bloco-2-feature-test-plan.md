@@ -95,12 +95,20 @@ insumos. Sem ele, nenhum pilar funciona.
 
 | Tipo | Onde | Status |
 |---|---|---|
-| E2E Playwright (auth + shell) | `tests/e2e/auth-shell.spec.ts` | Step 10 |
-| E2E Playwright (configurações) | `tests/e2e/configuracoes.spec.ts` | Step 10 |
-| E2E Playwright (atividades CRUD) | `tests/e2e/atividades.spec.ts` | Step 10 |
-| E2E Playwright (importação CSV) | `tests/e2e/atividades-import.spec.ts` | Step 10 |
+| E2E Playwright (auth + shell) | [`tests/e2e/auth-shell.fixme.spec.ts`](../../tests/e2e/auth-shell.fixme.spec.ts) | fixmes (Step 10) |
+| E2E Playwright (configurações) | [`tests/e2e/configuracoes.fixme.spec.ts`](../../tests/e2e/configuracoes.fixme.spec.ts) | fixmes (Step 10) |
+| E2E Playwright (atividades CRUD) | [`tests/e2e/atividades.fixme.spec.ts`](../../tests/e2e/atividades.fixme.spec.ts) | fixmes (Step 10) |
+| E2E Playwright (importação CSV) | [`tests/e2e/atividades-import.fixme.spec.ts`](../../tests/e2e/atividades-import.fixme.spec.ts) | fixmes (Step 10) |
 | Smoke manual a cada Step | seção 10 | contínuo |
 | SQL: RLS por tenant | manual + `_critical.fixme` | Step 10 |
+
+**Conversão dos fixmes em testes reais** requer (em ordem):
+
+1. `.env.local` na raiz com as 3 chaves Supabase preenchidas.
+2. Migrations 0001..0007 aplicadas no projeto Supabase.
+3. Custom Access Token Hook habilitado no dashboard (ver `supabase/README.md §4`).
+4. `npm run dev:seed-test-user` (cria `teste@prumo.dev / Prumo2026!` + tenant + defaults).
+5. `npm run test:e2e` — o `webServer` do Playwright sobe `npm run dev` automaticamente.
 
 ## 9. Pontos Abertos / Dúvidas
 
@@ -127,6 +135,10 @@ npm run dev
 
 ## 11. Resultado Da Validação (Preencher Ao Concluir)
 
-- `npm run test:e2e`: <a preencher no Step 10>
-- Manual: <a preencher>
-- Bugs encontrados em exploração: <a preencher>
+### Status no fechamento do Bloco 2 (commit `feat(2.10)`)
+
+- `npm run type-check`: **pass** (após cada Step).
+- `npx playwright test --list`: **pass** — reconhece os 4 arquivos fixme do Bloco 2.
+- `npm run test:e2e`: **bloqueado por env** — `.env.local` não preenchido nesta worktree; o `webServer` do Playwright não consegue subir o `npm run dev` (mesmo erro `Variável de ambiente ausente: NEXT_PUBLIC_SUPABASE_URL` que aparece em qualquer rota tocada pelo middleware). Conversão dos fixmes em testes reais fica a cargo do operador após preencher o `.env.local`.
+- Smoke manual: documentado em cada step do Bloco 2; verificado por type-check e leitura. Smoke visual depende do mesmo pré-requisito de env.
+- Bugs encontrados em exploração interna durante o Bloco 2: 1 — `Td`/`Th` da primitiva `Table` não tipavam `colSpan`; corrigido em [components/ui/table.tsx](../../components/ui/table.tsx) no Step 8.

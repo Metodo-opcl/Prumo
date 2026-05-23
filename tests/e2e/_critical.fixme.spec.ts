@@ -15,6 +15,18 @@ import { test } from './fixtures/test.fixture';
  *  4. Atualize `TESTING_WORKFLOW.md` (Cobertura por fluxo) se necessário.
  *
  * Referência: TESTING_WORKFLOW.md  +  docs/testing/feature-test-plan.template.md
+ *
+ * --------------------------------------------------------------------------
+ * Bloco 2 — cobertura específica está em arquivos dedicados (também fixmes
+ * por ora; conversão exige .env.local + Supabase configurado):
+ *   - tests/e2e/auth-shell.fixme.spec.ts
+ *   - tests/e2e/configuracoes.fixme.spec.ts
+ *   - tests/e2e/atividades.fixme.spec.ts
+ *   - tests/e2e/atividades-import.fixme.spec.ts
+ *
+ * Os fixmes ABAIXO são âncoras agnósticas que continuam valendo para os
+ * próximos blocos (Obras, Cronograma, Pacote de Serviço, etc.).
+ * --------------------------------------------------------------------------
  */
 
 test.describe('autenticação', () => {
