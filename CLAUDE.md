@@ -4,8 +4,8 @@ Instruções específicas para o **Claude Code** atuando neste repositório.
 Complementa `AGENTS.md`. Em caso de conflito, este arquivo prevalece para o
 Claude Code; `AGENTS.md` prevalece para os demais.
 
-Leia também: [`ENGINEERING_WORKFLOW.md`](./ENGINEERING_WORKFLOW.md) e
-[`AGENTS.md`](./AGENTS.md).
+Leia também: [`ENGINEERING_WORKFLOW.md`](./ENGINEERING_WORKFLOW.md),
+[`AGENTS.md`](./AGENTS.md) e [`TESTING_WORKFLOW.md`](./TESTING_WORKFLOW.md).
 
 ---
 
@@ -74,6 +74,43 @@ Para essas ações, **descreva o comando exato, justifique e peça aprovação**
   causa.
 - O CI roda em GitHub Actions (`.github/workflows/ci.yml`). Falhas no CI
   bloqueiam merge. Não desabilite jobs para destravar PRs.
+
+---
+
+## Testes
+
+Política completa: [`TESTING_WORKFLOW.md`](./TESTING_WORKFLOW.md). Resumo
+operacional para o Claude Code:
+
+- **Antes de marcar tarefa pronta**, rode `npm run test:e2e` e cole o
+  resumo (passou/falhou/pulado) na resposta.
+- **Em features novas**, esboce o plano com
+  [`docs/testing/feature-test-plan.template.md`](./docs/testing/feature-test-plan.template.md)
+  **antes** de codar; termine propondo `test.fixme(...)` ou specs
+  reais.
+- **Em revisão de diff**, atue como QA usando
+  [`docs/testing/llm-review-prompt.md`](./docs/testing/llm-review-prompt.md).
+- **Cenários novos** vão em `tests/e2e/<feature>.spec.ts`. **Importe
+  sempre** `test, expect` de `tests/e2e/fixtures/test.fixture.ts`, não
+  de `@playwright/test`.
+- **`test.fixme(...)` é OK** como contrato quando a feature ainda não
+  existe; conversao para teste real é parte de "pronto".
+- **Não instale browsers extras** sem autorização. Chromium já está
+  instalado.
+- **Diagnóstico rápido** do inventário:
+  `npx playwright test --list` (ou `npm run test:e2e -- --list`).
+- **Falha analisada** via `npm run test:e2e:report` (HTML report com
+  trace, screenshot e vídeo).
+
+Comandos memorizados:
+
+```bash
+npm run test:e2e          # rodar tudo
+npm run test:e2e:ui       # UI interativa
+npm run test:e2e:headed   # browser visível
+npm run test:e2e:debug    # inspector
+npm run test:e2e:report   # abrir último relatório
+```
 
 ---
 

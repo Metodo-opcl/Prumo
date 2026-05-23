@@ -27,6 +27,10 @@ coverage/
 /blob-report/
 /playwright/.cache/
 
+# --- Backups produzidos pelo workflow-kit / refatorações ---
+*.workflow-kit.bak.*
+*.bak
+
 # --- Logs ---
 *.log
 npm-debug.log*

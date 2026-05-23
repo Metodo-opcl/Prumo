@@ -5,7 +5,8 @@ Instruções persistentes para qualquer agente de IA que atue neste repositório
 sobre qualquer convenção informal. Em caso de conflito com pedido pontual do
 operador humano, peça confirmação antes de violar uma regra deste arquivo.
 
-Leia também: [`ENGINEERING_WORKFLOW.md`](./ENGINEERING_WORKFLOW.md).
+Leia também: [`ENGINEERING_WORKFLOW.md`](./ENGINEERING_WORKFLOW.md) e
+[`TESTING_WORKFLOW.md`](./TESTING_WORKFLOW.md).
 
 ---
 
@@ -84,17 +85,64 @@ Leia também: [`ENGINEERING_WORKFLOW.md`](./ENGINEERING_WORKFLOW.md).
 
 ---
 
+## Testes
+
+Política de testes deste projeto. Documento completo:
+[`TESTING_WORKFLOW.md`](./TESTING_WORKFLOW.md).
+
+1. **Toda feature precisa de critérios de aceite testáveis.** Esboce
+   antes de codar usando
+   [`docs/testing/feature-test-plan.template.md`](./docs/testing/feature-test-plan.template.md).
+
+2. **Antes de implementar**, descreva os cenários: principais,
+   alternativos, edge cases, riscos.
+
+3. **Toda mudança em fluxo crítico deve avaliar Playwright.** Definição
+   de "crítico" em
+   [`TESTING_WORKFLOW.md § 5`](./TESTING_WORKFLOW.md#5-o-que-é-um-fluxo-crítico).
+   Se a feature toca fluxo crítico, ou vem com teste E2E ou abre ticket
+   justificando o adiamento.
+
+4. **Toda PR cola o resultado de `npm run test:e2e`** (ou explica por
+   que não rodou).
+
+5. **Sugira cenários não cobertos.** Ao concluir, aponte casos que
+   faltam usando
+   [`docs/testing/llm-scenario-generator-prompt.md`](./docs/testing/llm-scenario-generator-prompt.md).
+
+6. **Informe riscos de regressão.** Diga quais áreas adjacentes podem
+   quebrar e o que precisa ser re-testado.
+
+7. **Não desabilite testes para destravar.** Falha vermelha é
+   informação; investigue a causa.
+
+8. **Bugs encontrados em exploração viram registro**, não silêncio.
+   Use
+   [`docs/testing/bug-report.template.md`](./docs/testing/bug-report.template.md).
+
+9. **`test.fixme(...)` é válido** como contrato quando a feature ainda
+   não existe (ver
+   [`tests/e2e/_critical.fixme.spec.ts`](./tests/e2e/_critical.fixme.spec.ts)),
+   mas vire teste real assim que a feature for implementada.
+
+---
+
 ## Padrão De Resposta Esperado
 
 Ao concluir uma tarefa não trivial, o agente deve responder com:
 
 1. **Resumo do que foi feito** (1-3 linhas).
 2. **Arquivos alterados** (lista com caminhos).
-3. **Riscos / impactos** (incluindo banco, infra, config externa).
-4. **Como testar** (passos concretos).
-5. **Mensagem de commit sugerida** (estilo Conventional Commits).
-6. **Rascunho de PR** ou indicação do template a usar.
-7. **Próximos passos** ou pendências, se houver.
+3. **Riscos / impactos** (incluindo banco, infra, config externa,
+   regressões possíveis em fluxos adjacentes).
+4. **Plano de testes** — cenários previstos (principal, alternativo,
+   edge), critérios de aceite, e o que ficou de fora e por quê.
+5. **Resultado da validação** — comando rodado (`npm run test:e2e` ou
+   equivalente) e resumo dos resultados (passou/falhou/pulado). Se
+   não foi possível rodar, justifique.
+6. **Mensagem de commit sugerida** (estilo Conventional Commits).
+7. **Rascunho de PR** ou indicação do template a usar.
+8. **Próximos passos** ou pendências, se houver.
 
 Se o agente identificar que a tarefa exige autorização (push, merge, deploy,
 operação destrutiva), parar antes da ação e pedir confirmação explícita.
