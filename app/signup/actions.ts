@@ -8,8 +8,13 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient as createServerSupabaseClient } from '@/lib/supabase/server';
 import type { Plan } from '@/lib/types/database';
 
-const planEnum = z.enum(['free', 'starter', 'silver', 'gold']);
-
+/**
+ * O signup sempre cria o tenant no plano Free.
+ * O upgrade acontece de forma contextual quando o usuário esbarra em
+ * um limite (ex.: criar a 2ª obra), pelo módulo de billing (sub-blocos
+ * futuros) — não pelo signup. Reduz fricção no cadastro e
+ * maximiza upgrades naturais.
+ */
 const signupSchema = z.object({
   fullName: z.string().trim().min(2, 'Informe seu nome completo.'),
   email: z
@@ -24,7 +29,6 @@ const signupSchema = z.object({
     .string()
     .trim()
     .min(2, 'Informe o nome da sua construtora.'),
-  plan: planEnum,
 });
 
 export type SignupActionResult = {
@@ -99,13 +103,13 @@ export async function signupMasterAction(
   const userId = signUpData.user.id;
   const admin = createAdminClient();
 
-  // 2. tenant
+  // 2. tenant (sempre nasce no Free; upgrade é contextual depois)
   const { data: tenant, error: tenantErr } = await admin
     .from('tenants')
     .insert({
       name: data.companyName,
-      plan: data.plan as Plan,
-      plan_status: data.plan === 'free' ? 'active' : 'suspended',
+      plan: 'free' as Plan,
+      plan_status: 'active',
       email: data.email,
     })
     .select('id')
@@ -139,12 +143,9 @@ export async function signupMasterAction(
     };
   }
 
-  // Para planos pagos, anexa hint na URL de check-email para futura
-  // integração com checkout Hotmart (1.7).
-  const checkEmailUrl = `/auth/check-email?email=${encodeURIComponent(
-    data.email,
-  )}&plan=${data.plan}`;
-  redirect(checkEmailUrl);
+  redirect(
+    `/auth/check-email?email=${encodeURIComponent(data.email)}`,
+  );
 }
 
 /**

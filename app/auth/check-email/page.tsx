@@ -10,11 +10,10 @@ export const metadata = {
 export default function CheckEmailPage({
   searchParams,
 }: {
-  searchParams: { email?: string; plan?: string };
+  searchParams: { email?: string; resent?: string };
 }) {
   const email = searchParams.email ?? '';
-  const plan = (searchParams.plan ?? 'free') as 'free' | 'starter' | 'silver' | 'gold';
-  const isPaid = plan !== 'free';
+  const resent = searchParams.resent;
 
   return (
     <main className="min-h-screen px-6 py-16 flex items-start">
@@ -34,18 +33,21 @@ export default function CheckEmailPage({
             O link expira em 24 horas.
           </p>
 
-          {isPaid && (
-            <div className="rounded border border-strong bg-surface p-4">
-              <p className="font-sans text-sm text-ink">
-                <span className="font-mono text-xs uppercase tracking-wider text-accent">
-                  Plano {plan}
-                </span>
-                <br />
-                Após confirmar o e-mail e fazer login, você será orientado
-                a finalizar o pagamento. Até lá, sua conta fica em modo
-                <span className="font-medium"> aguardando ativação</span>.
-              </p>
-            </div>
+          {resent === 'sent' && (
+            <p
+              role="status"
+              className="rounded border border-strong bg-surface text-success font-medium p-3"
+            >
+              E-mail reenviado.
+            </p>
+          )}
+          {resent === 'fail' && (
+            <p
+              role="alert"
+              className="rounded border border-strong bg-surface text-danger font-medium p-3"
+            >
+              Não foi possível reenviar agora. Tente novamente em alguns instantes.
+            </p>
           )}
 
           <form
@@ -66,7 +68,10 @@ export default function CheckEmailPage({
           </form>
 
           <p className="text-center text-xs text-ink-muted pt-2">
-            <Link href="/login" className="text-primary underline underline-offset-2">
+            <Link
+              href="/login"
+              className="text-primary underline underline-offset-2"
+            >
               Já confirmei — fazer login
             </Link>
           </p>

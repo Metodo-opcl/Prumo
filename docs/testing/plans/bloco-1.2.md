@@ -23,22 +23,26 @@ ninguém de outra empresa enxerga seus dados.
 
 ### Signup
 
-- [ ] **AC-1**: Em `/signup` o usuário escolhe um dos 4 planos numa
-      tabela comparativa (Free/Starter/Silver/Gold), preenche nome,
-      e-mail, senha (mín 8), nome da empresa, e clica "Criar conta".
-- [ ] **AC-2**: O plano recomendado destaca-se visualmente (borda
-      dourada `--color-accent`).
+> **Decisão de produto (atualizada):** signup sempre cria conta no
+> plano **Free**. Não exibimos tabela de planos no /signup —
+> minimiza fricção. Upgrade vira fluxo **contextual**, disparado pelo
+> próprio sistema quando o usuário esbarra em um limite (ex.: tentar
+> criar a 2ª obra). Essa tela de upgrade entra em sub-bloco futuro,
+> reusando os componentes `PlanCard` e `lib/hotmart.ts` que já estão
+> no repo.
+
+- [ ] **AC-1**: Em `/signup` o usuário preenche nome completo, nome da
+      construtora, e-mail e senha (mín 8). Sem escolha de plano.
+- [ ] **AC-2**: Disclaimer no rodapé explica que a conta nasce Free e
+      que upgrade só aparece quando necessário.
 - [ ] **AC-3**: Validação inline em todos os campos (obrigatório,
       e-mail válido, senha mín 8). Erros têm `aria-describedby`.
-- [ ] **AC-4**: Plano Free → cria conta, envia e-mail de confirmação,
-      redireciona para `/auth/check-email` com instruções.
-- [ ] **AC-5**: Planos pagos → cria conta como Free, marca
-      `plan_status='suspended'`, redireciona para
-      `HOTMART_CHECKOUT_URL_<plan>`. (Sub-bloco 1.7 vai sincronizar
-      via webhook quando o pagamento confirmar.)
-- [ ] **AC-6**: Atomicidade — se a criação do user, do tenant ou do
+- [ ] **AC-4**: Submit cria a conta como Free
+      (`plan='free'`, `plan_status='active'`), envia e-mail de
+      confirmação e redireciona para `/auth/check-email`.
+- [ ] **AC-5**: Atomicidade — se a criação do user, do tenant ou do
       tenant_member falhar, **nenhum** dos três permanece (rollback).
-- [ ] **AC-7**: E-mail já em uso → mensagem clara, sem vazar info.
+- [ ] **AC-6**: E-mail já em uso → mensagem clara, sem vazar info.
 
 ### Login
 
