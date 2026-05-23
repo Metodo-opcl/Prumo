@@ -11,7 +11,8 @@ supabase/
 │   ├── 0003_custom_claims.sql            hook do JWT (tenant_id)
 │   ├── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
 │   ├── 0005_activities_schema.sql        6 tabelas do Banco de Atividades (Bloco 2)
-│   └── 0006_activities_rls.sql           RLS + grants do Bloco 2
+│   ├── 0006_activities_rls.sql           RLS + grants do Bloco 2
+│   └── 0007_seed_tenant_defaults.sql     função que popula defaults por tenant
 └── seeds/
     ├── plan_features.sql                 limites dos 4 planos (Free/Starter/Silver/Gold)
     └── hotmart_products.sql              mapeamento Hotmart → plano (placeholder)
@@ -49,8 +50,9 @@ Opção B — SQL Editor do dashboard:
 1. Abrir Supabase → SQL Editor.
 2. Colar e rodar `migrations/0001_initial_schema.sql`.
 3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql`,
-   `0004_grants.sql`, `0005_activities_schema.sql` e
-   `0006_activities_rls.sql` (nesta ordem).
+   `0004_grants.sql`, `0005_activities_schema.sql`,
+   `0006_activities_rls.sql` e `0007_seed_tenant_defaults.sql`
+   (nesta ordem).
 
 As migrations são idempotentes (`create ... if not exists`,
 `drop policy if exists`, `grant`/`alter default privileges`),
@@ -166,6 +168,17 @@ select plan, feature_key, max_members, max_works
 select proname from pg_proc
  where proname = 'custom_access_token_hook';
 -- esperado: 1 linha
+
+-- Função seed_tenant_defaults existe?
+select proname from pg_proc
+ where proname = 'seed_tenant_defaults';
+-- esperado: 1 linha
+
+-- Defaults populados para um tenant (Bloco 2)
+-- Substitua <tenant_id> por um id real (ex.: o do user de teste).
+-- select count(*) from public.phases              where tenant_id = '<tenant_id>'; -- 5
+-- select count(*) from public.activity_categories where tenant_id = '<tenant_id>'; -- 16
+-- select count(*) from public.units               where tenant_id = '<tenant_id>'; -- 13
 ```
 
 ---
@@ -176,7 +189,8 @@ select proname from pg_proc
 -- 0004_grants e 0006 (grants/RLS) sao idempotentes; n.precisa rollback explícito.
 -- Os DROPs abaixo derrubam as tabelas e tipos do Bloco 2 e do Bloco 1.
 
--- 0005/0006 (Bloco 2)
+-- 0005/0006/0007 (Bloco 2)
+drop function if exists public.seed_tenant_defaults(uuid);
 drop table if exists public.activity_inputs     cascade;
 drop table if exists public.activity_phases     cascade;
 drop table if exists public.activities          cascade;

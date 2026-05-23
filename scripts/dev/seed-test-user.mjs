@@ -152,6 +152,21 @@ async function main() {
     }
   }
 
+  console.log(
+    '→ Garantindo defaults do tenant (5 fases / 16 categorias / 13 unidades)...',
+  );
+  const { error: seedErr } = await supabase.rpc('seed_tenant_defaults', {
+    p_tenant_id: tenantId,
+  });
+  if (seedErr) {
+    console.warn('⚠ Falha ao popular defaults:', seedErr.message);
+    console.warn('  (não bloqueia — o login continua funcionando)');
+    console.warn('  Para tentar de novo manualmente no SQL Editor:');
+    console.warn(`    select public.seed_tenant_defaults('${tenantId}');`);
+  } else {
+    console.log('✓ Defaults garantidos (idempotente).');
+  }
+
   console.log('');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log(' Pronto. Use para login (em dev):');

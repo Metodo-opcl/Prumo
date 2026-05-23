@@ -175,6 +175,10 @@ export type Database = {
         Args: Empty;
         Returns: boolean;
       };
+      seed_tenant_defaults: {
+        Args: { p_tenant_id: string };
+        Returns: void;
+      };
     };
     Enums: {
       plan: Plan;
