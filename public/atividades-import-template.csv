@@ -1,0 +1,4 @@
+codigo,nome,descricao,unidade,categoria,fases,indice_produtividade,alertas_dias
+PIN-101,Pintura interna 2 demãos,Acabamento com tinta látex PVA,m²,Pintura,Obra Fina,10,2
+CON-202,Contrapiso de regularização,Espessura média 3cm,m²,Contrapiso,Obra Bruta|Obra Externa,,3
+EST-301,Forma de pilar 30x40,Madeira compensada plastificada,m²,Estrutura,Obra Bruta,,2

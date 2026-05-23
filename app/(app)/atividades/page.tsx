@@ -10,6 +10,7 @@ import type {
 } from '@/lib/types/database';
 
 import { ActivitiesClient } from './ActivitiesClient';
+import { ImportButton } from './import/ImportButton';
 
 export default async function AtividadesPage() {
   const supabase = createClient();
@@ -69,10 +70,18 @@ export default async function AtividadesPage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <ImportButton
+            units={units}
+            categories={categories}
+            phases={phases}
+            existingActivities={activities.map((a) => ({
+              id: a.id,
+              code: a.code,
+            }))}
+          />
           <Link href="/atividades/nova" data-testid="new-activity-link">
             <Button>+ Nova atividade</Button>
           </Link>
-          {/* Importar planilha vira no Step 9 */}
         </div>
       </header>
 
