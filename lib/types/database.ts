@@ -98,6 +98,11 @@ export type PlanFeature = {
 };
 
 // Formato esperado pelos clients tipados de @supabase/supabase-js + @supabase/ssr.
+// Estrutura compatível com `supabase gen types typescript`:
+// cada table tem Row/Insert/Update/Relationships; schema tem Views/Functions/
+// Enums/CompositeTypes.
+
+type Empty = Record<string, never>;
 
 export type Database = {
   public: {
@@ -106,11 +111,20 @@ export type Database = {
         Row: Tenant;
         Insert: Partial<Tenant> & { name: string };
         Update: Partial<Tenant>;
+        Relationships: [];
       };
       tenant_members: {
         Row: TenantMember;
         Insert: Partial<TenantMember> & { tenant_id: string; user_id: string };
         Update: Partial<TenantMember>;
+        Relationships: [
+          {
+            foreignKeyName: 'tenant_members_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       invitations: {
         Row: Invitation;
@@ -123,6 +137,14 @@ export type Database = {
           expires_at: string;
         };
         Update: Partial<Invitation>;
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       hotmart_products: {
         Row: HotmartProduct;
@@ -131,6 +153,7 @@ export type Database = {
           plan: Plan;
         };
         Update: Partial<HotmartProduct>;
+        Relationships: [];
       };
       plan_features: {
         Row: PlanFeature;
@@ -139,16 +162,17 @@ export type Database = {
           feature_key: string;
         };
         Update: Partial<PlanFeature>;
+        Relationships: [];
       };
     };
-    Views: Record<string, never>;
+    Views: Empty;
     Functions: {
       current_tenant_id: {
-        Args: Record<string, never>;
+        Args: Empty;
         Returns: string | null;
       };
       is_tenant_admin: {
-        Args: Record<string, never>;
+        Args: Empty;
         Returns: boolean;
       };
     };
@@ -158,5 +182,6 @@ export type Database = {
       member_role: MemberRole;
       member_status: MemberStatus;
     };
+    CompositeTypes: Empty;
   };
 };
