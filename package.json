@@ -13,5 +13,9 @@
     "test:e2e:install": "playwright install chromium",
     "test:e2e:codegen": "playwright codegen"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1",
+    "typescript": "^6.0.3"
+  }
 }
