@@ -1,4 +1,10 @@
-import { HTMLAttributes, TableHTMLAttributes, forwardRef } from 'react';
+import {
+  HTMLAttributes,
+  TableHTMLAttributes,
+  TdHTMLAttributes,
+  ThHTMLAttributes,
+  forwardRef,
+} from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -53,7 +59,7 @@ export const Tr = forwardRef<
 
 export const Th = forwardRef<
   HTMLTableCellElement,
-  HTMLAttributes<HTMLTableCellElement>
+  ThHTMLAttributes<HTMLTableCellElement>
 >(function Th({ className, ...props }, ref) {
   return (
     <th
@@ -66,7 +72,7 @@ export const Th = forwardRef<
 
 export const Td = forwardRef<
   HTMLTableCellElement,
-  HTMLAttributes<HTMLTableCellElement>
+  TdHTMLAttributes<HTMLTableCellElement>
 >(function Td({ className, ...props }, ref) {
   return (
     <td
