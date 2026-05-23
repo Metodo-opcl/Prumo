@@ -11,3 +11,7 @@ declare module '*.module.scss' {
   const classes: { readonly [key: string]: string };
   export default classes;
 }
+
+// Marcador "server-only" do Next.js. O bundle aborta se algo do client
+// importar este módulo; o tsc só precisa saber que ele existe.
+declare module 'server-only';

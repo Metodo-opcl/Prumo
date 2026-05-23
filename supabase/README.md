@@ -1,0 +1,172 @@
+# supabase/
+
+Base de dados do Prumo. Multi-tenant com isolamento via RLS.
+
+```
+supabase/
+├── README.md                              este arquivo
+├── migrations/
+│   ├── 0001_initial_schema.sql           5 tabelas + enums + triggers
+│   ├── 0002_rls.sql                      RLS em tudo + helpers
+│   └── 0003_custom_claims.sql            hook do JWT (tenant_id)
+└── seeds/
+    ├── plan_features.sql                 limites dos 4 planos (Free/Starter/Silver/Gold)
+    └── hotmart_products.sql              mapeamento Hotmart → plano (placeholder)
+```
+
+---
+
+## Passo a passo (uma vez por ambiente)
+
+### 1. Criar projeto Supabase
+
+1. Em [supabase.com](https://supabase.com), criar um novo projeto.
+2. Anotar:
+   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **anon public** key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - **service_role** key → `SUPABASE_SERVICE_ROLE_KEY` (nunca expor no
+     browser; ela vai só no servidor).
+3. Copiar `.env.example` para `.env.local` e preencher.
+
+### 2. Aplicar migrations
+
+Opção A — Supabase CLI (recomendado):
+
+```bash
+# Link com o projeto remoto (uma vez)
+npx supabase login
+npx supabase link --project-ref <project-ref>
+
+# Aplicar as 3 migrations
+npx supabase db push
+```
+
+Opção B — SQL Editor do dashboard:
+
+1. Abrir Supabase → SQL Editor.
+2. Colar e rodar `migrations/0001_initial_schema.sql`.
+3. Repetir para `0002_rls.sql` e `0003_custom_claims.sql`.
+
+As migrations são idempotentes (`create ... if not exists`,
+`drop policy if exists`), então podem ser reaplicadas.
+
+### 3. Rodar seeds
+
+```bash
+# Via CLI (com a conexão linkada)
+psql "$DATABASE_URL" -f supabase/seeds/plan_features.sql
+```
+
+Ou cole no SQL Editor. O seed de `plan_features` é obrigatório — sem
+ele, o app não consegue ler os limites e bloqueia operações de
+criar obra/convidar membro.
+
+O seed de `hotmart_products` fica para o Sub-bloco 1.7 (webhook), quando
+você tiver os product_ids reais da Hotmart.
+
+### 4. Ativar o Custom Access Token Hook
+
+Após `0003_custom_claims.sql` rodar:
+
+1. Supabase → **Authentication** → **Hooks** (aba "Hooks").
+2. **Custom Access Token Hook** → **Enable**.
+3. **Schema**: `public`.
+4. **Function name**: `custom_access_token_hook`.
+5. Salvar.
+
+A partir daí, cada signin/refresh injeta `tenant_id` e `tenant_role`
+nas claims do JWT, e as policies RLS funcionam.
+
+### 5. Gerar types TypeScript (opcional, recomendado)
+
+Os tipos em `lib/types/database.ts` são mantidos à mão neste sub-bloco.
+Quando o projeto Supabase estiver linkado, regenere:
+
+```bash
+npx supabase gen types typescript --linked > lib/types/database.ts
+```
+
+---
+
+## Variáveis de ambiente necessárias
+
+Veja `.env.example` na raiz. Para o Sub-bloco 1.1 e 1.2:
+
+- `NEXT_PUBLIC_SUPABASE_URL`        (público)
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`   (público)
+- `SUPABASE_SERVICE_ROLE_KEY`       (SERVER-ONLY — protege)
+
+---
+
+## Modelo de dados — resumo
+
+```
+tenants
+   ↓ 1:N
+tenant_members ── user_id ── auth.users
+   ↓ 1:N
+invitations (token único, expira em 7 dias)
+
+plan_features (configuração — limites por plano)
+hotmart_products (configuração — mapeamento de produto Hotmart → plano)
+```
+
+- Tudo escopado por `tenant_id`.
+- RLS força isolamento no banco — código que esquecer de filtrar
+  `tenant_id` retorna conjunto vazio (não vaza).
+- `current_tenant_id()` lê do JWT (claim injetada pelo hook).
+- `is_tenant_admin()` valida vínculo ativo + role admin no tenant
+  do JWT.
+
+---
+
+## Como validar o setup
+
+Após aplicar tudo, no SQL Editor:
+
+```sql
+-- Tabelas
+select table_name from information_schema.tables
+ where table_schema = 'public' order by table_name;
+-- esperado: hotmart_products, invitations, plan_features, tenant_members, tenants
+
+-- RLS habilitada?
+select relname, relrowsecurity
+  from pg_class
+ where relnamespace = 'public'::regnamespace
+   and relname in ('tenants','tenant_members','invitations',
+                   'hotmart_products','plan_features');
+-- esperado: relrowsecurity = true em todas
+
+-- Seed dos planos
+select plan, feature_key, max_members, max_works
+  from public.plan_features
+ order by plan;
+-- esperado: 4 linhas (free/starter/silver/gold com os limites)
+
+-- Função do hook existe?
+select proname from pg_proc
+ where proname = 'custom_access_token_hook';
+-- esperado: 1 linha
+```
+
+---
+
+## Reverter (cuidado — destrutivo)
+
+```sql
+drop policy if exists tenant_members_auth_admin_read on public.tenant_members;
+drop function if exists public.custom_access_token_hook(jsonb);
+drop function if exists public.is_tenant_admin();
+drop function if exists public.current_tenant_id();
+drop table if exists public.plan_features    cascade;
+drop table if exists public.hotmart_products cascade;
+drop table if exists public.invitations      cascade;
+drop table if exists public.tenant_members   cascade;
+drop table if exists public.tenants          cascade;
+drop function if exists public.set_updated_at();
+drop type if exists public.member_status;
+drop type if exists public.member_role;
+drop type if exists public.plan_status;
+drop type if exists public.plan;
+```

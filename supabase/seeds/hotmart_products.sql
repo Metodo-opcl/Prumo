@@ -1,0 +1,12 @@
+-- Prumo — Seed: hotmart_products (placeholder)
+-- Sub-bloco 1.1 / Sub-bloco 1.7 (webhook).
+--
+-- Substitua os XXXXXXXX pelos product_ids reais da sua conta Hotmart
+-- antes de rodar este seed. Você pode deixar para preencher na
+-- preparação do Sub-bloco 1.7.
+
+-- insert into public.hotmart_products (hotmart_product_id, plan, description) values
+--   ('XXXXXXXX-STARTER', 'starter', 'Prumo Starter'),
+--   ('XXXXXXXX-SILVER',  'silver',  'Prumo Silver'),
+--   ('XXXXXXXX-GOLD',    'gold',    'Prumo Gold')
+-- on conflict (hotmart_product_id) do nothing;
