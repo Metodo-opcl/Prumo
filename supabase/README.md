@@ -9,7 +9,8 @@ supabase/
 │   ├── 0001_initial_schema.sql           5 tabelas + enums + triggers
 │   ├── 0002_rls.sql                      RLS em tudo + helpers
 │   ├── 0003_custom_claims.sql            hook do JWT (tenant_id)
-│   └── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
+│   ├── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
+│   └── 0005_activities_schema.sql        6 tabelas do Banco de Atividades (Bloco 2)
 └── seeds/
     ├── plan_features.sql                 limites dos 4 planos (Free/Starter/Silver/Gold)
     └── hotmart_products.sql              mapeamento Hotmart → plano (placeholder)
@@ -46,8 +47,8 @@ Opção B — SQL Editor do dashboard:
 
 1. Abrir Supabase → SQL Editor.
 2. Colar e rodar `migrations/0001_initial_schema.sql`.
-3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql` e
-   `0004_grants.sql` (nesta ordem).
+3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql`,
+   `0004_grants.sql` e `0005_activities_schema.sql` (nesta ordem).
 
 As migrations são idempotentes (`create ... if not exists`,
 `drop policy if exists`, `grant`/`alter default privileges`),
@@ -138,7 +139,10 @@ Após aplicar tudo, no SQL Editor:
 -- Tabelas
 select table_name from information_schema.tables
  where table_schema = 'public' order by table_name;
--- esperado: hotmart_products, invitations, plan_features, tenant_members, tenants
+-- esperado (apos 0001..0005):
+--   activities, activity_categories, activity_inputs, activity_phases,
+--   hotmart_products, invitations, phases, plan_features,
+--   tenant_members, tenants, units
 
 -- RLS habilitada?
 select relname, relrowsecurity
@@ -166,6 +170,20 @@ select proname from pg_proc
 
 ```sql
 -- 0004_grants é idempotente; não precisa rollback explícito.
+
+-- 0005 (Bloco 2)
+drop table if exists public.activity_inputs     cascade;
+drop table if exists public.activity_phases     cascade;
+drop table if exists public.activities          cascade;
+drop table if exists public.units               cascade;
+drop table if exists public.activity_categories cascade;
+drop table if exists public.phases              cascade;
+drop function if exists public.units_prevent_system_delete();
+drop type if exists public.input_group_type;
+drop type if exists public.cost_mode;
+drop type if exists public.productivity_mode;
+
+-- 0001..0003 (Bloco 1)
 drop policy if exists tenant_members_auth_admin_read on public.tenant_members;
 drop function if exists public.custom_access_token_hook(jsonb);
 drop function if exists public.is_tenant_admin();
