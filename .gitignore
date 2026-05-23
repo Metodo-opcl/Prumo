@@ -1,0 +1,59 @@
+# --- Dependencies ---
+node_modules/
+.pnpm-store/
+.yarn/
+.npm/
+
+# --- Build output ---
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+.parcel-cache/
+
+# --- TypeScript ---
+*.tsbuildinfo
+
+# --- Test / coverage ---
+coverage/
+.nyc_output/
+
+# --- Logs ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Environment files (keep examples) ---
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+!.env.example
+!.env.sample
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- IDE / Editor ---
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Claude Code (local-only state) ---
+.claude/settings.local.json
+.claude/.session/
+
+# --- Misc ---
+*.pid
+*.seed
+*.pid.lock
+.cache/
