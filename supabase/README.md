@@ -8,7 +8,8 @@ supabase/
 ├── migrations/
 │   ├── 0001_initial_schema.sql           5 tabelas + enums + triggers
 │   ├── 0002_rls.sql                      RLS em tudo + helpers
-│   └── 0003_custom_claims.sql            hook do JWT (tenant_id)
+│   ├── 0003_custom_claims.sql            hook do JWT (tenant_id)
+│   └── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
 └── seeds/
     ├── plan_features.sql                 limites dos 4 planos (Free/Starter/Silver/Gold)
     └── hotmart_products.sql              mapeamento Hotmart → plano (placeholder)
@@ -45,10 +46,19 @@ Opção B — SQL Editor do dashboard:
 
 1. Abrir Supabase → SQL Editor.
 2. Colar e rodar `migrations/0001_initial_schema.sql`.
-3. Repetir para `0002_rls.sql` e `0003_custom_claims.sql`.
+3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql` e
+   `0004_grants.sql` (nesta ordem).
 
 As migrations são idempotentes (`create ... if not exists`,
-`drop policy if exists`), então podem ser reaplicadas.
+`drop policy if exists`, `grant`/`alter default privileges`),
+então podem ser reaplicadas sem efeito colateral.
+
+> **Por que `0004_grants.sql`?** Projetos Supabase que usam as novas
+> chaves `sb_publishable_*` / `sb_secret_*` por vezes não aplicam os
+> privilégios padrão em tabelas criadas via migration. Sem grants, o
+> service_role recebe 403 "permission denied" mesmo bypassando RLS.
+> A migration 0004 cura isso e configura `ALTER DEFAULT PRIVILEGES`
+> para tabelas futuras herdarem grants corretamente.
 
 ### 3. Rodar seeds
 
@@ -155,6 +165,7 @@ select proname from pg_proc
 ## Reverter (cuidado — destrutivo)
 
 ```sql
+-- 0004_grants é idempotente; não precisa rollback explícito.
 drop policy if exists tenant_members_auth_admin_read on public.tenant_members;
 drop function if exists public.custom_access_token_hook(jsonb);
 drop function if exists public.is_tenant_admin();
