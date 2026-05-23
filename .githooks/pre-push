@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# pre-push hook
+# Política definida em ENGINEERING_WORKFLOW.md.
+# Para reverter a instalação: git config --unset core.hooksPath
+#
+# Stdin recebe (por linha): <local_ref> <local_sha> <remote_ref> <remote_sha>
+# Args:                     $1=<remote_name> $2=<remote_url>
+
+set -euo pipefail
+
+PROTECTED_BRANCHES="main master production"
+ZERO="0000000000000000000000000000000000000000"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Linha vazia (push sem refs): ignora
+  if [ -z "${remote_ref:-}" ]; then
+    continue
+  fi
+
+  # Identifica se o destino é uma branch protegida
+  is_protected=0
+  protected_name=""
+  for b in $PROTECTED_BRANCHES; do
+    if [ "$remote_ref" = "refs/heads/$b" ]; then
+      is_protected=1
+      protected_name="$b"
+      break
+    fi
+  done
+
+  # Delete remoto (local_sha == zero)
+  if [ "$local_sha" = "$ZERO" ]; then
+    if [ $is_protected -eq 1 ]; then
+      echo ""
+      echo "  [pre-push] Delete da branch protegida '$protected_name' BLOQUEADO."
+      echo "  Política: ENGINEERING_WORKFLOW.md"
+      echo ""
+      exit 1
+    fi
+    continue
+  fi
+
+  # Push direto em branch protegida (qualquer push, primeira vez ou não)
+  if [ $is_protected -eq 1 ]; then
+    echo ""
+    echo "  [pre-push] Push direto para '$protected_name' está BLOQUEADO por política local."
+    echo ""
+    echo "  Para integrar mudanças em '$protected_name', abra um Pull Request a partir"
+    echo "  de uma branch dedicada (feat/, fix/, refactor/, hotfix/, chore/, docs/, test/)."
+    echo ""
+    echo "  Política: ENGINEERING_WORKFLOW.md"
+    echo ""
+    exit 1
+  fi
+
+  # Detecção de force push em branches não protegidas: avisa, não bloqueia
+  if [ "$remote_sha" != "$ZERO" ]; then
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo ""
+      echo "  [pre-push] Aviso: push reescreve histórico em '$remote_ref'."
+      echo "  Confirme que esta branch não é compartilhada antes de prosseguir."
+      echo ""
+    fi
+  fi
+done
+
+exit 0

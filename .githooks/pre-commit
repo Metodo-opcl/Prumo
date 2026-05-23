@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# pre-commit hook
+# Política definida em ENGINEERING_WORKFLOW.md.
+# Para reverter a instalação: git config --unset core.hooksPath
+
+set -euo pipefail
+
+PROTECTED_BRANCHES="main master production"
+BRANCH_PATTERN='^(feat|fix|refactor|hotfix|chore|docs|test)/[a-z0-9][a-z0-9._-]*$'
+
+current_branch="$(git symbolic-ref --short -q HEAD 2>/dev/null || echo "")"
+
+# Commit inicial / detached HEAD: deixa passar
+if [ -z "$current_branch" ]; then
+  exit 0
+fi
+
+# Bloqueia commits em branches protegidas
+for b in $PROTECTED_BRANCHES; do
+  if [ "$current_branch" = "$b" ]; then
+    echo ""
+    echo "  [pre-commit] Commits diretos na branch '$current_branch' são proibidos."
+    echo ""
+    echo "  Crie uma branch dedicada a partir da main atualizada:"
+    echo "    bash scripts/git/new-branch.sh <tipo> <nome-curto>"
+    echo ""
+    echo "  Tipos válidos: feat, fix, refactor, hotfix, chore, docs, test"
+    echo "  Política: ENGINEERING_WORKFLOW.md"
+    echo ""
+    exit 1
+  fi
+done
+
+# Avisa (sem bloquear) se a branch foge do padrão
+if ! echo "$current_branch" | grep -Eq "$BRANCH_PATTERN"; then
+  echo ""
+  echo "  [pre-commit] Aviso: a branch '$current_branch' não segue o padrão oficial."
+  echo "  Padrão: <tipo>/<nome-kebab>, onde <tipo> ∈ {feat, fix, refactor, hotfix,"
+  echo "  chore, docs, test}. Considere renomear: git branch -m <novo-nome>"
+  echo ""
+fi
+
+exit 0
