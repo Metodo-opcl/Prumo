@@ -43,14 +43,13 @@ export default defineConfig({
     // { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
   ],
 
-  // Quando existir servidor de dev local, descomente abaixo. O Playwright
-  // sobe o servidor antes dos testes e desliga ao final (a menos que já
-  // exista um rodando, com reuseExistingServer).
-  //
-  // webServer: {
-  //   command: 'npm run dev',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  //   timeout: 120_000,
-  // },
+  // Sobe o Next dev server antes dos testes e desliga ao final.
+  // Em local, reusa um servidor já rodando (útil durante desenvolvimento);
+  // em CI sempre sobe um novo, para isolamento.
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:3000',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
 });

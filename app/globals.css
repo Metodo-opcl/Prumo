@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — paleta oficial do Prumo (metodoopcl.com.br).
+   Não usar branco puro. Não usar fontes genéricas. */
+:root {
+  /* Primária — verde musgo */
+  --color-primary:        #2D4A2D;
+  --color-primary-hover:  #3A5C3A;
+  --color-primary-light:  #4A7A4A;
+
+  /* Superfície (fundo / cards / sidebar) */
+  --color-bg:             #F5F2EC;
+  --color-bg-card:        #FDFAF5;
+  --color-bg-sidebar:     #2D4A2D;
+
+  /* Texto */
+  --color-text-primary:   #1A1A1A;
+  --color-text-secondary: #4A4A4A;
+  --color-text-muted:     #8A8A7A;
+  --color-text-on-dark:   #F5F2EC;
+
+  /* Acento — dourado */
+  --color-accent:         #C9A84C;
+  --color-accent-light:   #F0D080;
+
+  /* Bordas */
+  --color-border:         #D8D3C8;
+  --color-border-strong:  #B8B3A8;
+
+  /* Estados semânticos */
+  --color-success:        #3A6B3A;
+  --color-warning:        #C9A84C;
+  --color-danger:         #C0392B;
+  --color-info:           #4A7A8A;
+
+  /* Planos */
+  --color-plan-free:      #8A8A7A;
+  --color-plan-starter:   #4A7A4A;
+  --color-plan-silver:    #7A9AAA;
+  --color-plan-gold:      #C9A84C;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-text-on-dark);
+  }
+}
