@@ -10,7 +10,8 @@ supabase/
 │   ├── 0002_rls.sql                      RLS em tudo + helpers
 │   ├── 0003_custom_claims.sql            hook do JWT (tenant_id)
 │   ├── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
-│   └── 0005_activities_schema.sql        6 tabelas do Banco de Atividades (Bloco 2)
+│   ├── 0005_activities_schema.sql        6 tabelas do Banco de Atividades (Bloco 2)
+│   └── 0006_activities_rls.sql           RLS + grants do Bloco 2
 └── seeds/
     ├── plan_features.sql                 limites dos 4 planos (Free/Starter/Silver/Gold)
     └── hotmart_products.sql              mapeamento Hotmart → plano (placeholder)
@@ -48,7 +49,8 @@ Opção B — SQL Editor do dashboard:
 1. Abrir Supabase → SQL Editor.
 2. Colar e rodar `migrations/0001_initial_schema.sql`.
 3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql`,
-   `0004_grants.sql` e `0005_activities_schema.sql` (nesta ordem).
+   `0004_grants.sql`, `0005_activities_schema.sql` e
+   `0006_activities_rls.sql` (nesta ordem).
 
 As migrations são idempotentes (`create ... if not exists`,
 `drop policy if exists`, `grant`/`alter default privileges`),
@@ -149,8 +151,10 @@ select relname, relrowsecurity
   from pg_class
  where relnamespace = 'public'::regnamespace
    and relname in ('tenants','tenant_members','invitations',
-                   'hotmart_products','plan_features');
--- esperado: relrowsecurity = true em todas
+                   'hotmart_products','plan_features',
+                   'phases','activity_categories','units',
+                   'activities','activity_phases','activity_inputs');
+-- esperado: relrowsecurity = true em todas (apos 0002 e 0006)
 
 -- Seed dos planos
 select plan, feature_key, max_members, max_works
@@ -169,9 +173,10 @@ select proname from pg_proc
 ## Reverter (cuidado — destrutivo)
 
 ```sql
--- 0004_grants é idempotente; não precisa rollback explícito.
+-- 0004_grants e 0006 (grants/RLS) sao idempotentes; n.precisa rollback explícito.
+-- Os DROPs abaixo derrubam as tabelas e tipos do Bloco 2 e do Bloco 1.
 
--- 0005 (Bloco 2)
+-- 0005/0006 (Bloco 2)
 drop table if exists public.activity_inputs     cascade;
 drop table if exists public.activity_phases     cascade;
 drop table if exists public.activities          cascade;
