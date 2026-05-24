@@ -4,7 +4,6 @@ import { useState, useTransition } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { FormError } from '@/components/ui/form-error';
 import { Hint } from '@/components/ui/hint';
 import { Input } from '@/components/ui/input';
@@ -54,10 +53,11 @@ export function ProdutividadeTab({
   }
 
   return (
-    <div className="grid lg:grid-cols-2 gap-4 max-w-5xl">
-      <Card>
-        <header className="mb-4">
-          <h3 className="font-display text-xl text-ink">
+    <div className="space-y-6">
+      {/* Índice */}
+      <section>
+        <header className="mb-3">
+          <h3 className="font-display text-lg text-ink">
             Índice de produtividade
           </h3>
           <p className="text-sm text-ink-secondary">
@@ -96,13 +96,13 @@ export function ProdutividadeTab({
                 className="font-mono"
                 data-testid="prod-manual"
               />
-              <p className="font-sans text-xs text-ink-muted mt-2">
+              <p className="font-sans text-xs text-ink-muted mt-2 flex items-center gap-2">
                 <Badge variant="neutral">manual</Badge> Definido manualmente —
                 pode editar a qualquer momento.
               </p>
             </div>
           ) : (
-            <div className="rounded bg-surface p-4">
+            <div className="rounded-xl border-2 bg-surface p-4">
               <Badge variant="warning">aguardando dados</Badge>
               <p className="font-sans text-sm text-ink-secondary mt-2">
                 Vamos calcular a média assim que houver pelo menos 3
@@ -129,16 +129,17 @@ export function ProdutividadeTab({
             Salvar produtividade
           </Button>
         </div>
-      </Card>
+      </section>
 
-      <Card>
-        <header className="mb-4">
-          <h3 className="font-display text-xl text-ink">Histórico</h3>
+      {/* Histórico */}
+      <section>
+        <header className="mb-3">
+          <h3 className="font-display text-lg text-ink">Histórico</h3>
           <p className="text-sm text-ink-secondary">
             Lançamentos diários desta atividade.
           </p>
         </header>
-        <div className="rounded bg-surface p-6 text-center">
+        <div className="rounded-xl border-2 bg-surface p-6 text-center">
           <p className="font-sans text-ink-secondary text-sm">
             Histórico aparece após os primeiros lançamentos diários.
           </p>
@@ -146,7 +147,7 @@ export function ProdutividadeTab({
             Bloco 4 — Diário de obra
           </p>
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

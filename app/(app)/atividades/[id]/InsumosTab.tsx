@@ -4,7 +4,6 @@ import { useMemo, useState, useTransition } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { FormError } from '@/components/ui/form-error';
 import { Hint } from '@/components/ui/hint';
 import { Input } from '@/components/ui/input';
@@ -108,8 +107,8 @@ export function InsumosTab({
   }));
 
   return (
-    <div className="space-y-4 max-w-6xl">
-      <Card>
+    <div className="space-y-5">
+      <section className="rounded-xl border-2 bg-surface p-5">
         <div className="flex flex-wrap gap-4 items-end">
           <div className="grow">
             <Label htmlFor="cost-mode">
@@ -163,10 +162,10 @@ export function InsumosTab({
             Modo salvo.
           </p>
         )}
-      </Card>
+      </section>
 
       {mode === 'composed' && (
-        <Card className="p-0 overflow-x-auto">
+        <div className="rounded-xl border-2 overflow-x-auto">
           <Table>
             <THead>
               <Tr>
@@ -311,7 +310,7 @@ export function InsumosTab({
               </div>
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {error && <FormError>{error}</FormError>}

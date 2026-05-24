@@ -8,7 +8,6 @@ import {
   QuickCreateUnit,
 } from '@/components/app/quick-create';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { FormError } from '@/components/ui/form-error';
 import { Hint } from '@/components/ui/hint';
 import { Input } from '@/components/ui/input';
@@ -113,8 +112,7 @@ export function DadosTab({
           value={active ? 'true' : 'false'}
         />
 
-        <Card className="max-w-3xl">
-          <div className="space-y-4">
+        <div className="space-y-5">
             <div>
               <Label htmlFor="name">Nome</Label>
               <Input id="name" name="name" required defaultValue={a.name} />
@@ -209,7 +207,7 @@ export function DadosTab({
             </div>
 
             <div className="grid sm:grid-cols-2 gap-3">
-              <Card className="bg-surface">
+              <div className="rounded-xl border-2 bg-surface p-5">
                 <div className="flex items-center justify-between mb-2">
                   <Label htmlFor="alert-toggle" className="mb-0">
                     <Hint text="Avisa quando passa N dias úteis sem lançamento desta atividade na obra.">
@@ -236,9 +234,9 @@ export function DadosTab({
                     className="font-mono"
                   />
                 </div>
-              </Card>
+              </div>
 
-              <Card className="bg-surface">
+              <div className="rounded-xl border-2 bg-surface p-5">
                 <div className="flex items-center justify-between mb-2">
                   <Label htmlFor="active-toggle" className="mb-0">
                     Status
@@ -254,7 +252,7 @@ export function DadosTab({
                 <p className="font-sans text-xs text-ink-muted">
                   Inativas continuam no banco, mas somem dos seletores.
                 </p>
-              </Card>
+              </div>
             </div>
 
             {error && <FormError>{error}</FormError>}
@@ -267,8 +265,7 @@ export function DadosTab({
             <Button type="submit" loading={pending} data-testid="dados-save">
               Salvar dados
             </Button>
-          </div>
-        </Card>
+        </div>
       </form>
 
       <QuickCreateUnit

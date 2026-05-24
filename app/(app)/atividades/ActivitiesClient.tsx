@@ -209,28 +209,31 @@ export function ActivitiesClient({
               placeholder="Qualquer"
             />
           </div>
-          <div className="flex items-center gap-2 md:col-span-2">
-            <Toggle
-              id="only-index"
-              checked={onlyWithIndex}
-              onCheckedChange={setOnlyWithIndex}
-              size="sm"
-              label="Só com índice"
-            />
-            <Label htmlFor="only-index" className="mb-0">
-              só com índice
-            </Label>
-            <span className="mx-2 text-ink-muted">·</span>
-            <Toggle
-              id="only-inputs"
-              checked={onlyWithInputs}
-              onCheckedChange={setOnlyWithInputs}
-              size="sm"
-              label="Só com insumos"
-            />
-            <Label htmlFor="only-inputs" className="mb-0">
-              só com insumos
-            </Label>
+          <div className="md:col-span-2 flex flex-wrap gap-x-6 gap-y-3 items-center">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <Toggle
+                id="only-index"
+                checked={onlyWithIndex}
+                onCheckedChange={setOnlyWithIndex}
+                size="sm"
+                label="Só com índice"
+              />
+              <span className="font-sans text-sm text-ink whitespace-nowrap">
+                só com índice
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <Toggle
+                id="only-inputs"
+                checked={onlyWithInputs}
+                onCheckedChange={setOnlyWithInputs}
+                size="sm"
+                label="Só com insumos"
+              />
+              <span className="font-sans text-sm text-ink whitespace-nowrap">
+                só com insumos
+              </span>
+            </label>
           </div>
         </div>
       </Card>
