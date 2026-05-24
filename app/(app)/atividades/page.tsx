@@ -8,7 +8,11 @@ import type {
 
 import { ActivitiesClient } from './ActivitiesClient';
 
-export default async function AtividadesPage() {
+export default async function AtividadesPage({
+  searchParams,
+}: {
+  searchParams: { edit?: string };
+}) {
   const supabase = createClient();
 
   const [actsRes, catsRes, phasesRes, unitsRes, linksRes, inputsRes] =
@@ -72,6 +76,7 @@ export default async function AtividadesPage() {
         units={units}
         phasesByActivity={phasesByActivity}
         inputCountByActivity={inputCountByActivity}
+        initialEditId={searchParams.edit ?? null}
       />
     </section>
   );

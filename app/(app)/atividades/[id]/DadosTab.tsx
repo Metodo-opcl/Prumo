@@ -34,12 +34,14 @@ export function DadosTab({
   phases: initialPhases,
   units: initialUnits,
   phaseIds: initialPhaseIds,
+  onSaved,
 }: {
   activity: Activity;
   categories: ActivityCategory[];
   phases: Phase[];
   units: Unit[];
   phaseIds: string[];
+  onSaved?: () => void;
 }) {
   const [units, setUnits] = useState(initialUnits);
   const [categories, setCategories] = useState(initialCategories);
@@ -75,6 +77,7 @@ export function DadosTab({
         return;
       }
       setOk(true);
+      onSaved?.();
     });
   }
 

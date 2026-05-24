@@ -17,9 +17,11 @@ import { updateProductivityAction } from './actions';
 export function ProdutividadeTab({
   activity: a,
   units,
+  onSaved,
 }: {
   activity: Activity;
   units: Unit[];
+  onSaved?: () => void;
 }) {
   const [mode, setMode] = useState<ProductivityMode>(a.productivity_mode);
   const [manual, setManual] = useState<string>(
@@ -42,8 +44,12 @@ export function ProdutividadeTab({
         return;
       }
       const r = await updateProductivityAction(a.id, mode, value);
-      if (r.error) setError(r.error);
-      else setOk(true);
+      if (r.error) {
+        setError(r.error);
+      } else {
+        setOk(true);
+        onSaved?.();
+      }
     });
   }
 

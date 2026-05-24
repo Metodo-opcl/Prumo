@@ -4,9 +4,58 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { requireTenant } from '@/lib/supabase/tenant';
-import type { CostMode, InputGroupType, ProductivityMode } from '@/lib/types/database';
+import type {
+  Activity,
+  ActivityInput,
+  CostMode,
+  InputGroupType,
+  ProductivityMode,
+} from '@/lib/types/database';
 
 export type ActionResult = { ok?: boolean; error?: string };
+
+export type EditActivityData = {
+  activity: Activity;
+  phaseIds: string[];
+  inputs: ActivityInput[];
+};
+
+export type GetActivityForEditResult =
+  | { ok: true; data: EditActivityData }
+  | { ok: false; error: string };
+
+/**
+ * Carrega atividade + fases vinculadas + insumos para o modal de edição.
+ * Usado pelo EditActivityModal.
+ */
+export async function getActivityForEditAction(
+  id: string,
+): Promise<GetActivityForEditResult> {
+  if (!z.string().uuid().safeParse(id).success) {
+    return { ok: false, error: 'id inválido' };
+  }
+  const { supabase } = await requireTenant();
+  const [actRes, linksRes, inputsRes] = await Promise.all([
+    supabase.from('activities').select('*').eq('id', id).maybeSingle(),
+    supabase.from('activity_phases').select('phase_id').eq('activity_id', id),
+    supabase
+      .from('activity_inputs')
+      .select('*')
+      .eq('activity_id', id)
+      .order('created_at'),
+  ]);
+
+  if (!actRes.data) return { ok: false, error: 'Atividade não encontrada.' };
+
+  return {
+    ok: true,
+    data: {
+      activity: actRes.data as Activity,
+      phaseIds: (linksRes.data ?? []).map((r) => r.phase_id),
+      inputs: (inputsRes.data ?? []) as ActivityInput[],
+    },
+  };
+}
 
 const idSchema = z.string().uuid('id inválido');
 

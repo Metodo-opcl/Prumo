@@ -42,10 +42,12 @@ export function InsumosTab({
   activity: a,
   inputs,
   units,
+  onSaved,
 }: {
   activity: Activity;
   inputs: ActivityInput[];
   units: Unit[];
+  onSaved?: () => void;
 }) {
   const [mode, setMode] = useState<CostMode>(a.cost_mode);
   const [directCost, setDirectCost] = useState<string>(
@@ -62,7 +64,10 @@ export function InsumosTab({
     startTransition(async () => {
       const r = await action();
       if (r.error) setError(r.error);
-      else after?.();
+      else {
+        after?.();
+        onSaved?.();
+      }
     });
   }
 

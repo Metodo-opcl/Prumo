@@ -31,6 +31,7 @@ import {
   duplicateActivityAction,
   toggleActivityActiveAction,
 } from './actions';
+import { EditActivityModal } from './EditActivityModal';
 import { ImportButton } from './import/ImportButton';
 import { NewActivityModal } from './NewActivityModal';
 
@@ -44,6 +45,7 @@ export function ActivitiesClient({
   units,
   phasesByActivity,
   inputCountByActivity,
+  initialEditId,
 }: {
   activities: Activity[];
   categories: ActivityCategory[];
@@ -51,6 +53,7 @@ export function ActivitiesClient({
   units: Unit[];
   phasesByActivity: Record<string, string[]>;
   inputCountByActivity: Record<string, number>;
+  initialEditId?: string | null;
 }) {
   const [search, setSearch] = useState('');
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
@@ -61,6 +64,9 @@ export function ActivitiesClient({
 
   const [deleting, setDeleting] = useState<Activity | null>(null);
   const [newModalOpen, setNewModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(
+    initialEditId ?? null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -264,12 +270,13 @@ export function ActivitiesClient({
                   <Tr key={a.id} data-testid={`activity-row-${a.id}`}>
                     <Td className="font-mono">{a.code}</Td>
                     <Td>
-                      <Link
-                        href={`/atividades/${a.id}`}
-                        className="text-primary hover:underline"
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(a.id)}
+                        className="text-primary hover:underline text-left"
                       >
                         {a.name}
-                      </Link>
+                      </button>
                     </Td>
                     <Td>{cat?.name ?? '—'}</Td>
                     <Td className="font-mono">
@@ -328,11 +335,13 @@ export function ActivitiesClient({
                     </Td>
                     <Td>
                       <div className="flex gap-1 justify-end">
-                        <Link href={`/atividades/${a.id}`}>
-                          <Button size="sm" variant="ghost">
-                            Editar
-                          </Button>
-                        </Link>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setEditingId(a.id)}
+                        >
+                          Editar
+                        </Button>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -397,6 +406,14 @@ export function ActivitiesClient({
       <NewActivityModal
         open={newModalOpen}
         onClose={() => setNewModalOpen(false)}
+        categories={categories}
+        phases={phases}
+        units={units}
+      />
+
+      <EditActivityModal
+        activityId={editingId}
+        onClose={() => setEditingId(null)}
         categories={categories}
         phases={phases}
         units={units}
