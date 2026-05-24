@@ -188,10 +188,30 @@ export type MaterialGroup = {
   id: string;
   tenant_id: string;
   name: string;
+  /** Mapeamento para activity_inputs.group_type (migration 0012). */
+  input_group_type: InputGroupType;
   order_index: number;
   active: boolean;
   created_at: string;
   updated_at: string;
+};
+
+/**
+ * Material enriquecido com grupo e unidade — usado no seletor da InsumosTab.
+ * Retornado por getActivityForEditAction (query com JOIN).
+ */
+export type MaterialForPicker = {
+  id: string;
+  code: string;
+  description: string;
+  group_id: string | null;
+  group_name: string | null;
+  /** Determinado pelo grupo — usado para preencher activity_inputs.group_type. */
+  group_input_type: InputGroupType;
+  unit_id: string | null;
+  unit_abbreviation: string | null;
+  unit_cost: number | null;
+  active: boolean;
 };
 
 export type Material = {

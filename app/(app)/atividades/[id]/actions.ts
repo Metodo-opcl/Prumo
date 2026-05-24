@@ -9,7 +9,7 @@ import type {
   ActivityInput,
   CostMode,
   InputGroupType,
-  Material,
+  MaterialForPicker,
   ProductivityMode,
 } from '@/lib/types/database';
 
@@ -19,8 +19,8 @@ export type EditActivityData = {
   activity: Activity;
   phaseIds: string[];
   inputs: ActivityInput[];
-  /** Banco de materiais do tenant — para seletor + detecção de preço desatualizado (3.10). */
-  materials: Material[];
+  /** Banco de materiais enriquecido (grupo + unidade) — seletor + detecção de preço desatualizado. */
+  materials: MaterialForPicker[];
 };
 
 export type GetActivityForEditResult =
@@ -28,8 +28,9 @@ export type GetActivityForEditResult =
   | { ok: false; error: string };
 
 /**
- * Carrega atividade + fases vinculadas + insumos para o modal de edição.
- * Usado pelo EditActivityModal.
+ * Carrega atividade + fases vinculadas + insumos + materiais para o modal de edição.
+ * Materiais são carregados com JOIN em material_groups e units para que o seletor
+ * possa preencher group_type e unidade automaticamente (snapshot AC-10.1).
  */
 export async function getActivityForEditAction(
   id: string,
@@ -46,14 +47,36 @@ export async function getActivityForEditAction(
       .select('*')
       .eq('activity_id', id)
       .order('created_at'),
-    // Materiais para o seletor + detecção de preço desatualizado (3.10).
+    // JOIN com material_groups e units — necessário para snapshot correto.
+    // input_group_type do grupo determina activity_inputs.group_type.
+    // unit.abbreviation determina activity_inputs.unit.
     supabase
       .from('materials')
-      .select('id, code, description, unit_id, unit_cost, active')
+      .select(
+        'id, code, description, group_id, unit_id, unit_cost, active,' +
+        'group:material_groups(name, input_group_type),' +
+        'unit:units(abbreviation)',
+      )
+      .eq('active', true)
       .order('code', { ascending: true }),
   ]);
 
   if (!actRes.data) return { ok: false, error: 'Atividade não encontrada.' };
+
+  // Normaliza o resultado do JOIN para MaterialForPicker.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const materials: MaterialForPicker[] = (matsRes.data ?? []).map((m: any) => ({
+    id: m.id,
+    code: m.code,
+    description: m.description,
+    group_id: m.group_id ?? null,
+    group_name: m.group?.name ?? null,
+    group_input_type: (m.group?.input_group_type ?? 'material') as InputGroupType,
+    unit_id: m.unit_id ?? null,
+    unit_abbreviation: m.unit?.abbreviation ?? null,
+    unit_cost: m.unit_cost != null ? Number(m.unit_cost) : null,
+    active: m.active,
+  }));
 
   return {
     ok: true,
@@ -61,7 +84,7 @@ export async function getActivityForEditAction(
       activity: actRes.data as Activity,
       phaseIds: (linksRes.data ?? []).map((r) => r.phase_id),
       inputs: (inputsRes.data ?? []) as ActivityInput[],
-      materials: (matsRes.data ?? []) as Material[],
+      materials,
     },
   };
 }

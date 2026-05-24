@@ -361,8 +361,8 @@ export function ImportModal({
 
     const filteredUpdate: ImportUpdateRow[] = toUpdate
       .filter((r) => selected.has(r.rowIndex) && r.existing_id)
-      .map(({ description, detailed_description, group_name, unit_id, unit_cost, active, existing_id }) => ({
-        code: '',
+      .map(({ code, description, detailed_description, group_name, unit_id, unit_cost, active, existing_id }) => ({
+        code,
         description,
         detailed_description,
         group_name,
