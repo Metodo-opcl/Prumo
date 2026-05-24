@@ -8,12 +8,44 @@ import {
   suggestDuplicateName,
 } from '@/lib/activities';
 import { requireTenant } from '@/lib/supabase/tenant';
+import type { InputGroupType, MaterialForPicker } from '@/lib/types/database';
 
 export type ActionResult = {
   ok?: boolean;
   error?: string;
   id?: string;
 };
+
+/**
+ * Carrega todos os materiais ativos do tenant com grupo e unidade.
+ * Usado pelo modal "Nova atividade" para o seletor de insumos inline.
+ */
+export async function getMaterialsForPickerAction(): Promise<MaterialForPicker[]> {
+  const { supabase } = await requireTenant();
+  const { data } = await supabase
+    .from('materials')
+    .select(
+      'id, code, description, group_id, unit_id, unit_cost, active,' +
+        'group:material_groups(name, input_group_type),' +
+        'unit:units(abbreviation)',
+    )
+    .eq('active', true)
+    .order('code', { ascending: true });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (data ?? []).map((m: any) => ({
+    id: m.id,
+    code: m.code,
+    description: m.description,
+    group_id: m.group_id ?? null,
+    group_name: m.group?.name ?? null,
+    group_input_type: (m.group?.input_group_type ?? 'material') as InputGroupType,
+    unit_id: m.unit_id ?? null,
+    unit_abbreviation: m.unit?.abbreviation ?? null,
+    unit_cost: m.unit_cost != null ? Number(m.unit_cost) : null,
+    active: m.active,
+  }));
+}
 
 const idSchema = z.string().uuid('id inválido');
 
