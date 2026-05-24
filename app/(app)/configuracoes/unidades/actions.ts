@@ -43,6 +43,7 @@ export async function createUnitAction(
     return { error: error.message };
   }
   revalidatePath('/configuracoes/unidades');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -73,6 +74,7 @@ export async function updateUnitAction(
     return { error: error.message };
   }
   revalidatePath('/configuracoes/unidades');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -94,5 +96,6 @@ export async function deleteUnitAction(id: string): Promise<ActionResult> {
     return { error: error.message };
   }
   revalidatePath('/configuracoes/unidades');
+  revalidatePath('/atividades');
   return { ok: true };
 }

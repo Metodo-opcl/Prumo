@@ -50,6 +50,7 @@ export async function createPhaseAction(
   if (error) return { error: error.message };
 
   revalidatePath('/configuracoes/fases');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -74,6 +75,7 @@ export async function updatePhaseAction(
   if (error) return { error: error.message };
 
   revalidatePath('/configuracoes/fases');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -88,6 +90,7 @@ export async function togglePhaseActiveAction(
     .eq('id', id);
   if (error) return { error: error.message };
   revalidatePath('/configuracoes/fases');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -97,6 +100,7 @@ export async function deletePhaseAction(id: string): Promise<ActionResult> {
   const { error } = await supabase.from('phases').delete().eq('id', id);
   if (error) return { error: error.message };
   revalidatePath('/configuracoes/fases');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -142,5 +146,6 @@ export async function movePhaseAction(
     .eq('id', neighbor.data.id);
 
   revalidatePath('/configuracoes/fases');
+  revalidatePath('/atividades');
   return { ok: true };
 }

@@ -38,6 +38,7 @@ export async function createCategoryAction(
   if (error) return { error: error.message };
 
   revalidatePath('/configuracoes/categorias');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -58,6 +59,7 @@ export async function updateCategoryAction(
   if (error) return { error: error.message };
 
   revalidatePath('/configuracoes/categorias');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -72,6 +74,7 @@ export async function toggleCategoryActiveAction(
     .eq('id', id);
   if (error) return { error: error.message };
   revalidatePath('/configuracoes/categorias');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -93,6 +96,7 @@ export async function deleteCategoryAction(id: string): Promise<ActionResult> {
     return { error: error.message };
   }
   revalidatePath('/configuracoes/categorias');
+  revalidatePath('/atividades');
   return { ok: true };
 }
 
@@ -138,5 +142,6 @@ export async function moveCategoryAction(
     .eq('id', neighbor.data.id);
 
   revalidatePath('/configuracoes/categorias');
+  revalidatePath('/atividades');
   return { ok: true };
 }
