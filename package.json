@@ -15,7 +15,8 @@
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
     "test:e2e:install": "playwright install chromium",
-    "test:e2e:codegen": "playwright codegen"
+    "test:e2e:codegen": "playwright codegen",
+    "dev:seed-test-user": "node --env-file=.env.local scripts/dev/seed-test-user.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",

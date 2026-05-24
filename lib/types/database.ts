@@ -13,6 +13,11 @@ export type PlanStatus = 'active' | 'suspended' | 'cancelled';
 export type MemberRole = 'admin' | 'user';
 export type MemberStatus = 'active' | 'invited' | 'removed';
 
+// --- Bloco 2: Banco de Atividades ---
+export type ProductivityMode = 'manual' | 'auto';
+export type CostMode = 'simple' | 'composed';
+export type InputGroupType = 'material' | 'labor' | 'equipment' | 'other';
+
 /** Permissões granulares (definidas pelo Admin no convite). */
 export type Permissions = {
   launch_daily_records?: boolean;
@@ -97,6 +102,85 @@ export type PlanFeature = {
   created_at: string;
 };
 
+// --- Bloco 2 ---
+
+export type Phase = {
+  id: string;
+  tenant_id: string;
+  name: string;
+  order_index: number;
+  color: string | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ActivityCategory = {
+  id: string;
+  tenant_id: string;
+  name: string;
+  order_index: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Unit = {
+  id: string;
+  tenant_id: string;
+  abbreviation: string;
+  name: string;
+  is_system: boolean;
+  created_at: string;
+};
+
+export type Activity = {
+  id: string;
+  tenant_id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  unit_id: string | null;
+  category_id: string | null;
+  alert_enabled: boolean;
+  alert_days: number;
+  productivity_mode: ProductivityMode;
+  productivity_manual: number | null;
+  productivity_calculated: number | null;
+  productivity_sample_count: number;
+  cost_mode: CostMode;
+  direct_cost: number | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ActivityPhase = {
+  activity_id: string;
+  phase_id: string;
+  created_at: string;
+};
+
+export type ActivityInput = {
+  id: string;
+  tenant_id: string;
+  activity_id: string;
+  /**
+   * FK para `materials(id)` será adicionada no Bloco 3 (Banco de Materiais).
+   * Até lá, este campo aceita NULL e o front cadastra manualmente.
+   */
+  material_id: string | null;
+  code: string | null;
+  description: string;
+  group_type: InputGroupType;
+  unit: string;
+  coefficient: number;
+  unit_cost: number;
+  /** `generated always as (coefficient * unit_cost) stored` — read-only. */
+  total_cost: number;
+  created_at: string;
+};
+
 // Formato esperado pelos clients tipados de @supabase/supabase-js + @supabase/ssr.
 // Estrutura compatível com `supabase gen types typescript`:
 // cada table tem Row/Insert/Update/Relationships; schema tem Views/Functions/
@@ -164,6 +248,132 @@ export type Database = {
         Update: Partial<PlanFeature>;
         Relationships: [];
       };
+
+      // --- Bloco 2 ---
+
+      phases: {
+        Row: Phase;
+        Insert: Partial<Phase> & { tenant_id: string; name: string };
+        Update: Partial<Phase>;
+        Relationships: [
+          {
+            foreignKeyName: 'phases_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      activity_categories: {
+        Row: ActivityCategory;
+        Insert: Partial<ActivityCategory> & {
+          tenant_id: string;
+          name: string;
+        };
+        Update: Partial<ActivityCategory>;
+        Relationships: [
+          {
+            foreignKeyName: 'activity_categories_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      units: {
+        Row: Unit;
+        Insert: Partial<Unit> & {
+          tenant_id: string;
+          abbreviation: string;
+          name: string;
+        };
+        Update: Partial<Unit>;
+        Relationships: [
+          {
+            foreignKeyName: 'units_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      activities: {
+        Row: Activity;
+        Insert: Partial<Activity> & {
+          tenant_id: string;
+          code: string;
+          name: string;
+        };
+        Update: Partial<Activity>;
+        Relationships: [
+          {
+            foreignKeyName: 'activities_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activities_unit_id_fkey';
+            columns: ['unit_id'];
+            referencedRelation: 'units';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activities_category_id_fkey';
+            columns: ['category_id'];
+            referencedRelation: 'activity_categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      activity_phases: {
+        Row: ActivityPhase;
+        Insert: Partial<ActivityPhase> & {
+          activity_id: string;
+          phase_id: string;
+        };
+        Update: Partial<ActivityPhase>;
+        Relationships: [
+          {
+            foreignKeyName: 'activity_phases_activity_id_fkey';
+            columns: ['activity_id'];
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activity_phases_phase_id_fkey';
+            columns: ['phase_id'];
+            referencedRelation: 'phases';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      activity_inputs: {
+        Row: ActivityInput;
+        // total_cost é generated — nunca aceito no Insert/Update.
+        Insert: Omit<Partial<ActivityInput>, 'total_cost'> & {
+          tenant_id: string;
+          activity_id: string;
+          description: string;
+          group_type: InputGroupType;
+          unit: string;
+        };
+        Update: Omit<Partial<ActivityInput>, 'total_cost'>;
+        Relationships: [
+          {
+            foreignKeyName: 'activity_inputs_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activity_inputs_activity_id_fkey';
+            columns: ['activity_id'];
+            referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: Empty;
     Functions: {
@@ -175,12 +385,19 @@ export type Database = {
         Args: Empty;
         Returns: boolean;
       };
+      seed_tenant_defaults: {
+        Args: { p_tenant_id: string };
+        Returns: void;
+      };
     };
     Enums: {
       plan: Plan;
       plan_status: PlanStatus;
       member_role: MemberRole;
       member_status: MemberStatus;
+      productivity_mode: ProductivityMode;
+      cost_mode: CostMode;
+      input_group_type: InputGroupType;
     };
     CompositeTypes: Empty;
   };

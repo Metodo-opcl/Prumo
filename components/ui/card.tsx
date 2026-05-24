@@ -8,7 +8,7 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
       <div
         ref={ref}
         className={cn(
-          'rounded-card bg-surface-card border shadow-card p-6',
+          'rounded-card bg-surface-card border shadow-card p-8',
           className,
         )}
         {...props}
@@ -19,7 +19,7 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
 
 export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   function CardHeader({ className, ...props }, ref) {
-    return <div ref={ref} className={cn('mb-4', className)} {...props} />;
+    return <div ref={ref} className={cn('mb-6', className)} {...props} />;
   },
 );
 
@@ -40,7 +40,7 @@ export const CardDescription = forwardRef<HTMLParagraphElement, HTMLAttributes<H
     return (
       <p
         ref={ref}
-        className={cn('font-sans text-ink-secondary text-sm mt-1', className)}
+        className={cn('font-sans text-ink-secondary text-sm mt-1.5', className)}
         {...props}
       />
     );

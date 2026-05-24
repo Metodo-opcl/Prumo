@@ -143,6 +143,19 @@ export async function signupMasterAction(
     };
   }
 
+  // 4. Defaults do tenant (5 fases / 16 categorias / 13 unidades).
+  // Best-effort: a conta já está criada, o usuário consegue entrar.
+  // Se falhar aqui, "Restaurar padrões" (UI futura) ou o backfill
+  // manual `select seed_tenant_defaults(...)` resolvem depois.
+  const { error: seedErr } = await admin.rpc('seed_tenant_defaults', {
+    p_tenant_id: tenant.id,
+  });
+  if (seedErr) {
+    console.warn(
+      `[signup] Falha ao popular defaults do tenant ${tenant.id}: ${seedErr.message}`,
+    );
+  }
+
   redirect(
     `/auth/check-email?email=${encodeURIComponent(data.email)}`,
   );

@@ -9,7 +9,10 @@ supabase/
 │   ├── 0001_initial_schema.sql           5 tabelas + enums + triggers
 │   ├── 0002_rls.sql                      RLS em tudo + helpers
 │   ├── 0003_custom_claims.sql            hook do JWT (tenant_id)
-│   └── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
+│   ├── 0004_grants.sql                   GRANTs explícitos (fix p/ novas chaves sb_*)
+│   ├── 0005_activities_schema.sql        6 tabelas do Banco de Atividades (Bloco 2)
+│   ├── 0006_activities_rls.sql           RLS + grants do Bloco 2
+│   └── 0007_seed_tenant_defaults.sql     função que popula defaults por tenant
 └── seeds/
     ├── plan_features.sql                 limites dos 4 planos (Free/Starter/Silver/Gold)
     └── hotmart_products.sql              mapeamento Hotmart → plano (placeholder)
@@ -46,8 +49,10 @@ Opção B — SQL Editor do dashboard:
 
 1. Abrir Supabase → SQL Editor.
 2. Colar e rodar `migrations/0001_initial_schema.sql`.
-3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql` e
-   `0004_grants.sql` (nesta ordem).
+3. Repetir para `0002_rls.sql`, `0003_custom_claims.sql`,
+   `0004_grants.sql`, `0005_activities_schema.sql`,
+   `0006_activities_rls.sql` e `0007_seed_tenant_defaults.sql`
+   (nesta ordem).
 
 As migrations são idempotentes (`create ... if not exists`,
 `drop policy if exists`, `grant`/`alter default privileges`),
@@ -138,15 +143,20 @@ Após aplicar tudo, no SQL Editor:
 -- Tabelas
 select table_name from information_schema.tables
  where table_schema = 'public' order by table_name;
--- esperado: hotmart_products, invitations, plan_features, tenant_members, tenants
+-- esperado (apos 0001..0005):
+--   activities, activity_categories, activity_inputs, activity_phases,
+--   hotmart_products, invitations, phases, plan_features,
+--   tenant_members, tenants, units
 
 -- RLS habilitada?
 select relname, relrowsecurity
   from pg_class
  where relnamespace = 'public'::regnamespace
    and relname in ('tenants','tenant_members','invitations',
-                   'hotmart_products','plan_features');
--- esperado: relrowsecurity = true em todas
+                   'hotmart_products','plan_features',
+                   'phases','activity_categories','units',
+                   'activities','activity_phases','activity_inputs');
+-- esperado: relrowsecurity = true em todas (apos 0002 e 0006)
 
 -- Seed dos planos
 select plan, feature_key, max_members, max_works
@@ -158,6 +168,17 @@ select plan, feature_key, max_members, max_works
 select proname from pg_proc
  where proname = 'custom_access_token_hook';
 -- esperado: 1 linha
+
+-- Função seed_tenant_defaults existe?
+select proname from pg_proc
+ where proname = 'seed_tenant_defaults';
+-- esperado: 1 linha
+
+-- Defaults populados para um tenant (Bloco 2)
+-- Substitua <tenant_id> por um id real (ex.: o do user de teste).
+-- select count(*) from public.phases              where tenant_id = '<tenant_id>'; -- 5
+-- select count(*) from public.activity_categories where tenant_id = '<tenant_id>'; -- 16
+-- select count(*) from public.units               where tenant_id = '<tenant_id>'; -- 13
 ```
 
 ---
@@ -165,7 +186,23 @@ select proname from pg_proc
 ## Reverter (cuidado — destrutivo)
 
 ```sql
--- 0004_grants é idempotente; não precisa rollback explícito.
+-- 0004_grants e 0006 (grants/RLS) sao idempotentes; n.precisa rollback explícito.
+-- Os DROPs abaixo derrubam as tabelas e tipos do Bloco 2 e do Bloco 1.
+
+-- 0005/0006/0007 (Bloco 2)
+drop function if exists public.seed_tenant_defaults(uuid);
+drop table if exists public.activity_inputs     cascade;
+drop table if exists public.activity_phases     cascade;
+drop table if exists public.activities          cascade;
+drop table if exists public.units               cascade;
+drop table if exists public.activity_categories cascade;
+drop table if exists public.phases              cascade;
+drop function if exists public.units_prevent_system_delete();
+drop type if exists public.input_group_type;
+drop type if exists public.cost_mode;
+drop type if exists public.productivity_mode;
+
+-- 0001..0003 (Bloco 1)
 drop policy if exists tenant_members_auth_admin_read on public.tenant_members;
 drop function if exists public.custom_access_token_hook(jsonb);
 drop function if exists public.is_tenant_admin();

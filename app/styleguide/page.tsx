@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -6,8 +7,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { FormError } from '@/components/ui/form-error';
+import { Hint } from '@/components/ui/hint';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { TBody, Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
+
+import { InteractiveDemos } from './InteractiveDemos';
 
 /**
  * Página temporária para visualizar os componentes UI base.
@@ -135,6 +142,90 @@ export default function StyleguidePage() {
           <Swatch name="plan-gold" className="bg-plan-gold text-ink" />
         </div>
       </section>
+
+      {/* Badges */}
+      <section className="mb-12">
+        <h2 className="font-display text-2xl text-ink mb-4">Badges</h2>
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="neutral">neutro</Badge>
+          <Badge variant="success">sucesso</Badge>
+          <Badge variant="warning">atenção</Badge>
+          <Badge variant="danger">erro</Badge>
+          <Badge variant="info">info</Badge>
+        </div>
+        <div className="flex flex-wrap gap-2 mt-2">
+          <Badge variant="free">free</Badge>
+          <Badge variant="starter">starter</Badge>
+          <Badge variant="silver">silver</Badge>
+          <Badge variant="gold">gold</Badge>
+        </div>
+      </section>
+
+      {/* Select + Textarea + Hint */}
+      <section className="mb-12">
+        <h2 className="font-display text-2xl text-ink mb-4">Campos extras</h2>
+        <Card className="max-w-md">
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="unit-demo">Unidade</Label>
+              <Select id="unit-demo" defaultValue="m2">
+                <option value="m2">m² — metro quadrado</option>
+                <option value="m3">m³ — metro cúbico</option>
+                <option value="un">un — unidade</option>
+                <option value="kg">kg — quilograma</option>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="desc-demo">
+                <Hint text="Descrição que aparece no orçamento e no pacote de serviço.">
+                  Descrição
+                </Hint>
+              </Label>
+              <Textarea
+                id="desc-demo"
+                placeholder="Descrição livre da atividade…"
+              />
+            </div>
+          </div>
+        </Card>
+      </section>
+
+      {/* Tabela */}
+      <section className="mb-12">
+        <h2 className="font-display text-2xl text-ink mb-4">Tabela</h2>
+        <Card className="p-0 overflow-hidden">
+          <Table>
+            <THead>
+              <Tr>
+                <Th>Código</Th>
+                <Th>Nome</Th>
+                <Th>Categoria</Th>
+                <Th>Status</Th>
+              </Tr>
+            </THead>
+            <TBody>
+              <Tr>
+                <Td className="font-mono">PIN-101</Td>
+                <Td>Pintura interna</Td>
+                <Td>Pintura</Td>
+                <Td>
+                  <Badge variant="success">ativa</Badge>
+                </Td>
+              </Tr>
+              <Tr>
+                <Td className="font-mono">CON-202</Td>
+                <Td>Contrapiso</Td>
+                <Td>Contrapiso</Td>
+                <Td>
+                  <Badge variant="neutral">inativa</Badge>
+                </Td>
+              </Tr>
+            </TBody>
+          </Table>
+        </Card>
+      </section>
+
+      <InteractiveDemos />
     </main>
   );
 }
