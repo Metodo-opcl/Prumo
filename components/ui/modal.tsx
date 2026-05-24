@@ -9,7 +9,7 @@ export interface ModalProps {
   onClose: () => void;
   title?: string;
   description?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   /** Esconde o botão "×" no canto. Use quando o modal tiver controles próprios. */
   hideCloseButton?: boolean;
@@ -20,6 +20,7 @@ const sizes: Record<NonNullable<ModalProps['size']>, string> = {
   sm: 'max-w-md',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
 };
 
 /**
@@ -70,7 +71,7 @@ export function Modal({
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'relative bg-surface-card rounded-card shadow-modal w-[calc(100vw-2rem)] p-8',
+          'relative bg-surface-card rounded-card shadow-modal w-[calc(100vw-2rem)] p-8 max-h-[90vh] overflow-y-auto',
           sizes[size],
           className,
         )}
