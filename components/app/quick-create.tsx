@@ -7,6 +7,7 @@ import {
   quickCreatePhaseAction,
   quickCreateUnitAction,
 } from '@/app/(app)/atividades/_quick-create';
+import { quickCreateMaterialGroupAction } from '@/app/(app)/materiais/_quick-create';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { Input } from '@/components/ui/input';
@@ -175,6 +176,83 @@ export function QuickCreateCategory({
           </Button>
           <Button onClick={save} loading={pending}>
             Criar categoria
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// ============================================================
+// MaterialGroup
+// ============================================================
+
+export function QuickCreateMaterialGroup({
+  open,
+  onClose,
+  onCreated,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (created: Created) => void;
+}) {
+  const [name, setName] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function reset() {
+    setName('');
+    setErr(null);
+  }
+
+  function save() {
+    setErr(null);
+    startTransition(async () => {
+      const r = await quickCreateMaterialGroupAction({ name });
+      if (!r.ok) {
+        setErr(r.error);
+        return;
+      }
+      const created = r.data;
+      reset();
+      onCreated(created);
+    });
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={() => {
+        reset();
+        onClose();
+      }}
+      title="Novo grupo"
+      size="sm"
+    >
+      <div className="space-y-3">
+        <div>
+          <Label htmlFor="qc-mg-name">Nome</Label>
+          <Input
+            id="qc-mg-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ex.: Hidráulica"
+            autoFocus
+          />
+        </div>
+        {err && <FormError>{err}</FormError>}
+        <div className="flex gap-2 justify-end pt-2">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              reset();
+              onClose();
+            }}
+          >
+            Cancelar
+          </Button>
+          <Button onClick={save} loading={pending}>
+            Criar grupo
           </Button>
         </div>
       </div>

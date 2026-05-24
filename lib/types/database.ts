@@ -166,8 +166,9 @@ export type ActivityInput = {
   tenant_id: string;
   activity_id: string;
   /**
-   * FK para `materials(id)` será adicionada no Bloco 3 (Banco de Materiais).
-   * Até lá, este campo aceita NULL e o front cadastra manualmente.
+   * FK para `materials(id)` (adicionada em 0011, Bloco 3 sub-bloco 3.3,
+   * ON DELETE RESTRICT). NULL para insumos cadastrados manualmente sem
+   * material vinculado.
    */
   material_id: string | null;
   code: string | null;
@@ -179,6 +180,57 @@ export type ActivityInput = {
   /** `generated always as (coefficient * unit_cost) stored` — read-only. */
   total_cost: number;
   created_at: string;
+};
+
+// --- Bloco 3: Banco de Materiais e Insumos ---
+
+export type MaterialGroup = {
+  id: string;
+  tenant_id: string;
+  name: string;
+  /** Mapeamento para activity_inputs.group_type (migration 0012). */
+  input_group_type: InputGroupType;
+  order_index: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+/**
+ * Material enriquecido com grupo e unidade — usado no seletor da InsumosTab.
+ * Retornado por getActivityForEditAction (query com JOIN).
+ */
+export type MaterialForPicker = {
+  id: string;
+  code: string;
+  description: string;
+  group_id: string | null;
+  group_name: string | null;
+  /** Determinado pelo grupo — usado para preencher activity_inputs.group_type. */
+  group_input_type: InputGroupType;
+  unit_id: string | null;
+  unit_abbreviation: string | null;
+  unit_cost: number | null;
+  active: boolean;
+};
+
+export type Material = {
+  id: string;
+  tenant_id: string;
+  code: string;
+  description: string;
+  detailed_description: string | null;
+  group_id: string | null;
+  unit_id: string | null;
+  /** NULL ou 0 disparam badge "Sem preço" no front (regra de UX). */
+  unit_cost: number | null;
+  active: boolean;
+  /** Reservados para módulo de compras futuro — não exibidos no Bloco 3. */
+  supplier_id: string | null;
+  brand: string | null;
+  manufacturer_code: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 // Formato esperado pelos clients tipados de @supabase/supabase-js + @supabase/ssr.
@@ -370,6 +422,57 @@ export type Database = {
             foreignKeyName: 'activity_inputs_activity_id_fkey';
             columns: ['activity_id'];
             referencedRelation: 'activities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'activity_inputs_material_id_fkey';
+            columns: ['material_id'];
+            referencedRelation: 'materials';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+
+      // --- Bloco 3 ---
+
+      material_groups: {
+        Row: MaterialGroup;
+        Insert: Partial<MaterialGroup> & { tenant_id: string; name: string };
+        Update: Partial<MaterialGroup>;
+        Relationships: [
+          {
+            foreignKeyName: 'material_groups_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      materials: {
+        Row: Material;
+        Insert: Partial<Material> & {
+          tenant_id: string;
+          code: string;
+          description: string;
+        };
+        Update: Partial<Material>;
+        Relationships: [
+          {
+            foreignKeyName: 'materials_tenant_id_fkey';
+            columns: ['tenant_id'];
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'materials_group_id_fkey';
+            columns: ['group_id'];
+            referencedRelation: 'material_groups';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'materials_unit_id_fkey';
+            columns: ['unit_id'];
+            referencedRelation: 'units';
             referencedColumns: ['id'];
           },
         ];

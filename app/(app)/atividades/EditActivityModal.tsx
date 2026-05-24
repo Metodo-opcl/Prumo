@@ -120,6 +120,7 @@ export function EditActivityModal({
               activity={data.activity}
               inputs={data.inputs}
               units={units}
+              materials={data.materials}
               onSaved={reload}
             />
           </TabPanel>
