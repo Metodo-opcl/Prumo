@@ -15,6 +15,7 @@ import type {
   ActivityInput,
   CostMode,
   InputGroupType,
+  Material,
   Unit,
 } from '@/lib/types/database';
 
@@ -22,6 +23,7 @@ import {
   type ActionResult,
   addInputAction,
   deleteInputAction,
+  syncInputPriceAction,
   updateCostModeAction,
   updateInputAction,
 } from './actions';
@@ -41,11 +43,13 @@ export function InsumosTab({
   activity: a,
   inputs,
   units,
+  materials,
   onSaved,
 }: {
   activity: Activity;
   inputs: ActivityInput[];
   units: Unit[];
+  materials: Material[];
   onSaved?: () => void;
 }) {
   const [mode, setMode] = useState<CostMode>(a.cost_mode);
@@ -101,10 +105,12 @@ export function InsumosTab({
     return { byGroup, grand };
   }, [inputs]);
 
-  const unitOptions = units.map((u) => ({
-    value: u.abbreviation,
-    label: u.abbreviation,
-  }));
+  // Lookup de materiais por id — para detectar preço desatualizado (AC-10.4).
+  const materialById = useMemo(() => {
+    const m: Record<string, Material> = {};
+    for (const mat of materials) m[mat.id] = mat;
+    return m;
+  }, [materials]);
 
   return (
     <div className="space-y-5">
@@ -174,9 +180,9 @@ export function InsumosTab({
                 <Th className="w-32">Grupo</Th>
                 <Th className="w-20">Unid.</Th>
                 <Th className="w-28 text-right">Coef.</Th>
-                <Th className="w-32 text-right">Custo unit.</Th>
+                <Th className="w-36 text-right">Custo unit.</Th>
                 <Th className="w-32 text-right">Custo total</Th>
-                <Th className="w-32 text-right">Ações</Th>
+                <Th className="w-40 text-right">Ações</Th>
               </Tr>
             </THead>
             <TBody>
@@ -188,20 +194,30 @@ export function InsumosTab({
                   >
                     <Badge variant="warning">sem insumos</Badge>
                     <p className="mt-2 text-sm">
-                      Adicione o primeiro insumo abaixo. O seletor "do banco
-                      de materiais" chega no Bloco 3 — por ora cadastro
-                      manual.
+                      Adicione o primeiro insumo abaixo. Use o seletor
+                      &ldquo;Vincular do banco de materiais&rdquo; para
+                      preencher automaticamente.
                     </p>
                   </Td>
                 </Tr>
               )}
 
-              {inputs.map((i) =>
-                editing === i.id ? (
+              {inputs.map((i) => {
+                // Detecção de preço desatualizado (AC-10.4).
+                const linkedMat = i.material_id
+                  ? materialById[i.material_id]
+                  : null;
+                const matCost = linkedMat ? (linkedMat.unit_cost ?? 0) : null;
+                const isStale =
+                  matCost !== null &&
+                  Math.abs(matCost - Number(i.unit_cost)) > 0.001;
+
+                return editing === i.id ? (
                   <InputEditRow
                     key={i.id}
                     input={i}
-                    unitOptions={unitOptions}
+                    units={units}
+                    materials={materials}
                     onCancel={() => setEditing(null)}
                     onSubmit={(fd) =>
                       run(
@@ -213,7 +229,14 @@ export function InsumosTab({
                 ) : (
                   <Tr key={i.id} data-testid={`input-row-${i.id}`}>
                     <Td className="font-mono text-xs">{i.code ?? '—'}</Td>
-                    <Td>{i.description}</Td>
+                    <Td>
+                      {i.description}
+                      {linkedMat && (
+                        <span className="block font-mono text-xs text-ink-muted mt-0.5">
+                          ↗ {linkedMat.code}
+                        </span>
+                      )}
+                    </Td>
                     <Td>{GROUP_LABEL[i.group_type]}</Td>
                     <Td className="font-mono">{i.unit}</Td>
                     <Td className="font-mono text-right">
@@ -222,9 +245,19 @@ export function InsumosTab({
                       })}
                     </Td>
                     <Td className="font-mono text-right">
-                      {Number(i.unit_cost).toLocaleString('pt-BR', {
-                        minimumFractionDigits: 2,
-                      })}
+                      <span>
+                        {Number(i.unit_cost).toLocaleString('pt-BR', {
+                          minimumFractionDigits: 2,
+                        })}
+                      </span>
+                      {isStale && (
+                        <Badge
+                          variant="warning"
+                          className="block text-center mt-0.5 text-xs"
+                        >
+                          desatualizado
+                        </Badge>
+                      )}
                     </Td>
                     <Td className="font-mono text-right">
                       {Number(i.total_cost).toLocaleString('pt-BR', {
@@ -232,7 +265,20 @@ export function InsumosTab({
                       })}
                     </Td>
                     <Td>
-                      <div className="flex gap-1 justify-end">
+                      <div className="flex gap-1 justify-end flex-wrap">
+                        {isStale && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title={`Sincronizar com R$ ${(matCost ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
+                            onClick={() =>
+                              run(() => syncInputPriceAction(i.id))
+                            }
+                            data-testid={`sync-price-${i.id}`}
+                          >
+                            ↑ Sinc.
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="ghost"
@@ -253,13 +299,14 @@ export function InsumosTab({
                       </div>
                     </Td>
                   </Tr>
-                ),
-              )}
+                );
+              })}
 
               {editing === 'new' && (
                 <InputEditRow
                   activityId={a.id}
-                  unitOptions={unitOptions}
+                  units={units}
+                  materials={materials}
                   onCancel={() => setEditing(null)}
                   onSubmit={(fd) =>
                     run(
@@ -318,31 +365,98 @@ export function InsumosTab({
   );
 }
 
+// ---------------------------------------------------------------------------
+// InputEditRow
+// ---------------------------------------------------------------------------
+
 function InputEditRow({
   input,
   activityId,
-  unitOptions,
+  units,
+  materials,
   onCancel,
   onSubmit,
 }: {
   input?: ActivityInput;
   activityId?: string;
-  unitOptions: { value: string; label: string }[];
+  units: Unit[];
+  materials: Material[];
   onCancel: () => void;
   onSubmit: (fd: FormData) => void;
 }) {
+  // Campos controlados — auto-preenchidos pelo seletor de material.
+  const [materialId, setMaterialId] = useState(input?.material_id ?? '');
+  const [description, setDescription] = useState(input?.description ?? '');
+  const [unit, setUnit] = useState(
+    input?.unit ?? units[0]?.abbreviation ?? '',
+  );
+  const [groupType, setGroupType] = useState<InputGroupType>(
+    input?.group_type ?? 'material',
+  );
+  const [unitCost, setUnitCost] = useState(
+    String(input?.unit_cost ?? 0),
+  );
+
+  // Lookup unidade por id (para auto-preencher unidade ao vincular material).
+  const unitById = useMemo(() => {
+    const m: Record<string, Unit> = {};
+    for (const u of units) m[u.id] = u;
+    return m;
+  }, [units]);
+
+  function handleMaterialChange(matId: string) {
+    setMaterialId(matId);
+    if (!matId) return;
+    const mat = materials.find((m) => m.id === matId);
+    if (!mat) return;
+    // Snapshot: copia campos do material (AC-10.1).
+    setDescription(mat.description);
+    if (mat.unit_id) {
+      const u = unitById[mat.unit_id];
+      if (u) setUnit(u.abbreviation);
+    }
+    setGroupType('material'); // group_type padrão para insumos do banco
+    setUnitCost(String(mat.unit_cost ?? 0));
+  }
+
   const key = input?.id ?? 'new';
+
   return (
     <Tr>
       <Td colSpan={8} className="bg-surface p-0">
-        <form action={onSubmit} className="p-3">
+        <form action={onSubmit} className="p-3 space-y-3">
           <input
             type="hidden"
             name="activity_id"
             value={input?.activity_id ?? activityId ?? ''}
           />
           {input && <input type="hidden" name="id" value={input.id} />}
+          <input type="hidden" name="material_id" value={materialId} />
 
+          {/* Seletor de material (opcional) */}
+          <div>
+            <Label htmlFor={`mat-${key}`} className="text-xs">
+              Vincular do banco de materiais{' '}
+              <span className="text-ink-muted font-normal">(opcional)</span>
+            </Label>
+            <Select
+              id={`mat-${key}`}
+              value={materialId}
+              onChange={(e) => handleMaterialChange(e.target.value)}
+              className="h-9 text-sm"
+            >
+              <option value="">— sem vínculo —</option>
+              {materials
+                .filter((m) => m.active)
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.code} · {m.description}
+                  </option>
+                ))}
+            </Select>
+          </div>
+
+          {/* Campos principais */}
           <div className="grid sm:grid-cols-9 gap-2 items-end">
             <div className="sm:col-span-1">
               <Label htmlFor={`code-${key}`} className="text-xs">
@@ -363,7 +477,8 @@ function InputEditRow({
                 id={`desc-${key}`}
                 name="description"
                 required
-                defaultValue={input?.description ?? ''}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
                 className="h-9 text-sm"
               />
             </div>
@@ -375,7 +490,10 @@ function InputEditRow({
                 id={`group-${key}`}
                 name="group_type"
                 required
-                defaultValue={input?.group_type ?? 'material'}
+                value={groupType}
+                onChange={(e) =>
+                  setGroupType(e.target.value as InputGroupType)
+                }
                 className="h-9 text-sm"
               >
                 {GROUPS.map((g) => (
@@ -393,12 +511,13 @@ function InputEditRow({
                 id={`unit-${key}`}
                 name="unit"
                 required
-                defaultValue={input?.unit ?? unitOptions[0]?.value ?? ''}
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
                 className="h-9 text-sm font-mono"
               >
-                {unitOptions.map((u) => (
-                  <option key={u.value} value={u.value}>
-                    {u.label}
+                {units.map((u) => (
+                  <option key={u.id} value={u.abbreviation}>
+                    {u.abbreviation}
                   </option>
                 ))}
               </Select>
@@ -427,7 +546,8 @@ function InputEditRow({
                 type="number"
                 step="0.01"
                 min={0}
-                defaultValue={input?.unit_cost ?? 0}
+                value={unitCost}
+                onChange={(e) => setUnitCost(e.target.value)}
                 className="h-9 font-mono text-sm text-right"
               />
             </div>

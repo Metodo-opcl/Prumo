@@ -9,6 +9,7 @@ import type {
   ActivityInput,
   CostMode,
   InputGroupType,
+  Material,
   ProductivityMode,
 } from '@/lib/types/database';
 
@@ -18,6 +19,8 @@ export type EditActivityData = {
   activity: Activity;
   phaseIds: string[];
   inputs: ActivityInput[];
+  /** Banco de materiais do tenant — para seletor + detecção de preço desatualizado (3.10). */
+  materials: Material[];
 };
 
 export type GetActivityForEditResult =
@@ -35,7 +38,7 @@ export async function getActivityForEditAction(
     return { ok: false, error: 'id inválido' };
   }
   const { supabase } = await requireTenant();
-  const [actRes, linksRes, inputsRes] = await Promise.all([
+  const [actRes, linksRes, inputsRes, matsRes] = await Promise.all([
     supabase.from('activities').select('*').eq('id', id).maybeSingle(),
     supabase.from('activity_phases').select('phase_id').eq('activity_id', id),
     supabase
@@ -43,6 +46,11 @@ export async function getActivityForEditAction(
       .select('*')
       .eq('activity_id', id)
       .order('created_at'),
+    // Materiais para o seletor + detecção de preço desatualizado (3.10).
+    supabase
+      .from('materials')
+      .select('id, code, description, unit_id, unit_cost, active')
+      .order('code', { ascending: true }),
   ]);
 
   if (!actRes.data) return { ok: false, error: 'Atividade não encontrada.' };
@@ -53,6 +61,7 @@ export async function getActivityForEditAction(
       activity: actRes.data as Activity,
       phaseIds: (linksRes.data ?? []).map((r) => r.phase_id),
       inputs: (inputsRes.data ?? []) as ActivityInput[],
+      materials: (matsRes.data ?? []) as Material[],
     },
   };
 }
@@ -185,6 +194,8 @@ export async function updateCostModeAction(
 
 const inputBaseSchema = z.object({
   activity_id: z.string().uuid(),
+  /** FK para materials(id). null = insumo manual sem vínculo. */
+  material_id: z.string().uuid().nullable().optional(),
   code: z.string().trim().optional(),
   description: z.string().trim().min(1, 'Descrição obrigatória.'),
   group_type: z.enum(['material', 'labor', 'equipment', 'other']),
@@ -198,8 +209,12 @@ const inputUpdateSchema = inputBaseSchema.extend({
 });
 
 function parseInputForm(formData: FormData) {
+  const mid = String(formData.get('material_id') ?? '').trim();
   return {
     activity_id: String(formData.get('activity_id') ?? ''),
+    // Aceita apenas UUID válido; valor vazio ou inválido → null
+    material_id:
+      mid && z.string().uuid().safeParse(mid).success ? mid : null,
     code: String(formData.get('code') ?? '').trim() || undefined,
     description: String(formData.get('description') ?? '').trim(),
     group_type: String(formData.get('group_type') ?? '') as InputGroupType,
@@ -219,6 +234,7 @@ export async function addInputAction(
   const { error } = await supabase.from('activity_inputs').insert({
     tenant_id: tenantId,
     activity_id: parsed.data.activity_id,
+    material_id: parsed.data.material_id ?? null,
     code: parsed.data.code ?? null,
     description: parsed.data.description,
     group_type: parsed.data.group_type,
@@ -243,6 +259,7 @@ export async function updateInputAction(
   const { error } = await supabase
     .from('activity_inputs')
     .update({
+      material_id: patch.material_id ?? null,
       code: patch.code ?? null,
       description: patch.description,
       group_type: patch.group_type,
@@ -265,5 +282,43 @@ export async function deleteInputAction(
   const { error } = await supabase.from('activity_inputs').delete().eq('id', id);
   if (error) return { error: error.message };
   revalidatePath(`/atividades/${activityId}`);
+  return { ok: true };
+}
+
+/**
+ * Sincroniza apenas o `unit_cost` de um insumo específico com o preço atual
+ * do material vinculado. Não altera outros campos nem outros insumos (AC-10.3).
+ */
+export async function syncInputPriceAction(
+  inputId: string,
+): Promise<ActionResult> {
+  if (!idSchema.safeParse(inputId).success) return { error: 'id inválido' };
+  const { supabase } = await requireTenant();
+
+  const { data: ai } = await supabase
+    .from('activity_inputs')
+    .select('material_id, activity_id')
+    .eq('id', inputId)
+    .maybeSingle();
+
+  if (!ai?.material_id) {
+    return { error: 'Insumo não está vinculado a um material.' };
+  }
+
+  const { data: mat } = await supabase
+    .from('materials')
+    .select('unit_cost')
+    .eq('id', ai.material_id)
+    .maybeSingle();
+
+  if (!mat) return { error: 'Material não encontrado.' };
+
+  const { error } = await supabase
+    .from('activity_inputs')
+    .update({ unit_cost: mat.unit_cost ?? 0 })
+    .eq('id', inputId);
+
+  if (error) return { error: error.message };
+  revalidatePath(`/atividades/${ai.activity_id}`);
   return { ok: true };
 }
