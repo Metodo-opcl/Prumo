@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
+import { generateActivityCode } from '@/lib/activities';
 import { requireTenant } from '@/lib/supabase/tenant';
 
 export type CreateActivityResult = {
@@ -11,8 +12,8 @@ export type CreateActivityResult = {
   fieldErrors?: Record<string, string>;
 };
 
+// `code` saiu do form (gerado automaticamente das iniciais do nome).
 const createSchema = z.object({
-  code: z.string().trim().min(1, 'Código obrigatório.').max(40),
   name: z.string().trim().min(2, 'Nome obrigatório.'),
   description: z.string().trim().optional(),
   unit_id: z.string().uuid('Unidade obrigatória.'),
@@ -27,7 +28,6 @@ export async function createActivityAction(
   formData: FormData,
 ): Promise<CreateActivityResult> {
   const raw = {
-    code: String(formData.get('code') ?? '').trim(),
     name: String(formData.get('name') ?? '').trim(),
     description: String(formData.get('description') ?? '').trim() || undefined,
     unit_id: String(formData.get('unit_id') ?? ''),
@@ -50,11 +50,20 @@ export async function createActivityAction(
 
   const { supabase, tenantId } = await requireTenant();
 
+  // Gera o codigo a partir das iniciais (PIN-001, CR-001, etc.)
+  const { data: existing } = await supabase
+    .from('activities')
+    .select('code');
+  const code = generateActivityCode(
+    parsed.data.name,
+    (existing ?? []).map((r) => r.code),
+  );
+
   const { data: act, error } = await supabase
     .from('activities')
     .insert({
       tenant_id: tenantId,
-      code: parsed.data.code,
+      code,
       name: parsed.data.name,
       description: parsed.data.description ?? null,
       unit_id: parsed.data.unit_id,
@@ -69,7 +78,8 @@ export async function createActivityAction(
   if (error || !act) {
     if (error?.code === '23505') {
       return {
-        fieldErrors: { code: 'Já existe uma atividade com esse código.' },
+        error:
+          'Colisão de código auto-gerado (raro). Tente salvar de novo.',
       };
     }
     return { error: error?.message ?? 'Falha ao criar atividade.' };

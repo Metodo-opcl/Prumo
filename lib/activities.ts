@@ -45,3 +45,50 @@ export function suggestDuplicateCode(
 export function suggestDuplicateName(original: string): string {
   return `${original} (cópia)`;
 }
+
+const PT_STOPWORDS = new Set([
+  'a', 'o', 'as', 'os', 'e', 'de', 'da', 'do', 'das', 'dos',
+  'em', 'no', 'na', 'nos', 'nas', 'com', 'sem', 'por', 'para',
+  'um', 'uma', 'uns', 'umas',
+]);
+
+/**
+ * Gera um codigo automatico a partir do nome da atividade:
+ * - tira acentos, uppercase, divide em palavras
+ * - ignora stopwords PT (de, da, com, etc.)
+ * - pega a primeira letra de ate 4 palavras significativas
+ * - sufixo numerico `-NNN` incremental, garantindo unicidade em `existingCodes`
+ *
+ * Exemplos:
+ *   "Pintura interna 2 demãos"     -> "PI2D-001"
+ *   "Contrapiso de regularização"  -> "CR-001"
+ *   "Estrutura em concreto armado" -> "ECA-001"
+ */
+export function generateActivityCode(
+  name: string,
+  existingCodes: Iterable<string>,
+): string {
+  const stripped = name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase();
+
+  const words = stripped
+    .split(/\s+/)
+    .filter((w) => w.length > 0)
+    .filter((w) => !PT_STOPWORDS.has(w.toLowerCase()));
+
+  let prefix = words.slice(0, 4).map((w) => w[0]).join('');
+  if (prefix.length < 2) {
+    prefix = (words[0] ?? 'ATV').slice(0, 3);
+  }
+  prefix = prefix.replace(/[^A-Z0-9]/g, '');
+  if (prefix.length === 0) prefix = 'ATV';
+
+  const existing = new Set(existingCodes);
+  for (let i = 1; i < 10000; i++) {
+    const candidate = `${prefix}-${String(i).padStart(3, '0')}`;
+    if (!existing.has(candidate)) return candidate;
+  }
+  return `${prefix}-${Date.now()}`;
+}

@@ -14,9 +14,9 @@ const idSchema = z.string().uuid('id inválido');
 // Aba 1 — Dados gerais
 // =====================================================================
 
+// `code` saiu do form (estavel — gerado na criacao).
 const dadosSchema = z.object({
   id: z.string().uuid(),
-  code: z.string().trim().min(1, 'Código obrigatório.').max(40),
   name: z.string().trim().min(2, 'Nome obrigatório.'),
   description: z.string().trim().optional(),
   unit_id: z.string().uuid('Unidade obrigatória.'),
@@ -31,7 +31,6 @@ export async function updateActivityDataAction(
 ): Promise<ActionResult> {
   const raw = {
     id: String(formData.get('id') ?? ''),
-    code: String(formData.get('code') ?? '').trim(),
     name: String(formData.get('name') ?? '').trim(),
     description: String(formData.get('description') ?? '').trim() || undefined,
     unit_id: String(formData.get('unit_id') ?? ''),
@@ -52,12 +51,7 @@ export async function updateActivityDataAction(
       description: patch.description ?? null,
     })
     .eq('id', id);
-  if (error) {
-    if (error.code === '23505') {
-      return { error: 'Já existe uma atividade com esse código.' };
-    }
-    return { error: error.message };
-  }
+  if (error) return { error: error.message };
   revalidatePath('/atividades');
   revalidatePath(`/atividades/${id}`);
   return { ok: true };

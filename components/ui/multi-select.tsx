@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -18,6 +18,8 @@ export interface MultiSelectProps {
   className?: string;
   disabled?: boolean;
   id?: string;
+  /** Renderizado dentro do dropdown, no rodape (ex.: "+ Nova fase"). */
+  footer?: ReactNode;
 }
 
 /**
@@ -33,6 +35,7 @@ export function MultiSelect({
   className,
   disabled,
   id,
+  footer,
 }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -122,6 +125,7 @@ export function MultiSelect({
               );
             })
           )}
+          {footer && <div className="border-t bg-surface/40">{footer}</div>}
         </div>
       )}
     </div>

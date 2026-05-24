@@ -35,7 +35,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       <span
         ref={ref}
         className={cn(
-          'inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono uppercase tracking-wide',
+          'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wide whitespace-nowrap leading-tight',
           variants[variant],
           className,
         )}
