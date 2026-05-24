@@ -4,7 +4,6 @@ import { SignOutButton } from './sign-out-button';
 
 const navItems = [
   { href: '/atividades', label: 'Atividades' },
-  { href: '/configuracoes', label: 'Configurações' },
 ];
 
 export function Sidebar() {
