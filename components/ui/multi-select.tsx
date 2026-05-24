@@ -76,7 +76,7 @@ export function MultiSelect({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          'w-full min-h-11 px-3 py-2 rounded bg-surface-card text-ink font-sans border text-left',
+          'w-full min-h-12 px-4 py-2.5 rounded-xl bg-surface-card text-ink font-sans text-base border-2 text-left',
           'transition-colors duration-150',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:border-primary',
           'disabled:opacity-50 disabled:cursor-not-allowed',
@@ -102,7 +102,7 @@ export function MultiSelect({
         <div
           role="listbox"
           aria-multiselectable="true"
-          className="absolute z-10 mt-1 w-full max-h-64 overflow-y-auto bg-surface-card border rounded shadow-card"
+          className="absolute z-10 mt-2 w-full max-h-64 overflow-y-auto bg-surface-card border-2 rounded-xl shadow-card"
         >
           {options.length === 0 ? (
             <p className="px-3 py-2 text-sm text-ink-muted">{emptyLabel}</p>

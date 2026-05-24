@@ -11,12 +11,14 @@ export interface ModalProps {
   description?: string;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  /** Esconde o botão "×" no canto. Use quando o modal tiver controles próprios. */
+  hideCloseButton?: boolean;
   children: ReactNode;
 }
 
 const sizes: Record<NonNullable<ModalProps['size']>, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
+  sm: 'max-w-md',
+  md: 'max-w-lg',
   lg: 'max-w-2xl',
 };
 
@@ -31,6 +33,7 @@ export function Modal({
   description,
   size = 'md',
   className,
+  hideCloseButton,
   children,
 }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -62,23 +65,47 @@ export function Modal({
       ref={ref}
       onCancel={handleCancel}
       onClick={handleClick}
-      className="rounded-card p-0 bg-transparent backdrop:bg-ink/40 backdrop:backdrop-blur-sm"
+      className="rounded-card p-0 bg-transparent backdrop:bg-ink/50 backdrop:backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'bg-surface-card rounded-card shadow-card border w-[calc(100vw-2rem)] p-6',
+          'relative bg-surface-card rounded-card shadow-modal w-[calc(100vw-2rem)] p-8',
           sizes[size],
           className,
         )}
       >
+        {!hideCloseButton && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="absolute top-4 right-4 w-8 h-8 inline-flex items-center justify-center rounded-lg text-ink-secondary hover:bg-surface hover:text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        )}
+
         {(title || description) && (
-          <header className="mb-4">
+          <header className="mb-6 pr-10">
             {title && (
               <h2 className="font-display text-2xl text-ink">{title}</h2>
             )}
             {description && (
-              <p className="font-sans text-sm text-ink-secondary mt-1">
+              <p className="font-sans text-sm text-ink-secondary mt-1.5">
                 {description}
               </p>
             )}

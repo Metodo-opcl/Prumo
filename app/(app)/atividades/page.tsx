@@ -1,6 +1,3 @@
-import Link from 'next/link';
-
-import { Button } from '@/components/ui/button';
 import { createClient } from '@/lib/supabase/server';
 import type {
   Activity,
@@ -10,7 +7,6 @@ import type {
 } from '@/lib/types/database';
 
 import { ActivitiesClient } from './ActivitiesClient';
-import { ImportButton } from './import/ImportButton';
 
 export default async function AtividadesPage() {
   const supabase = createClient();
@@ -58,31 +54,15 @@ export default async function AtividadesPage() {
 
   return (
     <section data-testid="page-atividades">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs text-ink-muted mb-1">/atividades</p>
-          <h1 className="font-display text-3xl text-ink">
-            Banco de atividades
-          </h1>
-          <p className="font-sans text-ink-secondary mt-1">
-            Fonte única de verdade para Orçamento, Cronograma e Pacote de
-            Serviço.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <ImportButton
-            units={units}
-            categories={categories}
-            phases={phases}
-            existingActivities={activities.map((a) => ({
-              id: a.id,
-              code: a.code,
-            }))}
-          />
-          <Link href="/atividades/nova" data-testid="new-activity-link">
-            <Button>+ Nova atividade</Button>
-          </Link>
-        </div>
+      <header className="mb-8">
+        <p className="font-mono text-xs text-ink-muted mb-1">/atividades</p>
+        <h1 className="font-display text-3xl text-ink">
+          Banco de atividades
+        </h1>
+        <p className="font-sans text-ink-secondary mt-1">
+          Fonte única de verdade para Orçamento, Cronograma e Pacote de
+          Serviço.
+        </p>
       </header>
 
       <ActivitiesClient

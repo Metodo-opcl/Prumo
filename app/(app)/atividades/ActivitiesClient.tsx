@@ -31,6 +31,8 @@ import {
   duplicateActivityAction,
   toggleActivityActiveAction,
 } from './actions';
+import { ImportButton } from './import/ImportButton';
+import { NewActivityModal } from './NewActivityModal';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 type AsyncAction = () => Promise<ActionResult>;
@@ -58,6 +60,7 @@ export function ActivitiesClient({
   const [onlyWithInputs, setOnlyWithInputs] = useState(false);
 
   const [deleting, setDeleting] = useState<Activity | null>(null);
+  const [newModalOpen, setNewModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -136,6 +139,24 @@ export function ActivitiesClient({
 
   return (
     <>
+      <div className="mb-6 flex flex-wrap gap-2 justify-end">
+        <ImportButton
+          units={units}
+          categories={categories}
+          phases={phases}
+          existingActivities={activities.map((a) => ({
+            id: a.id,
+            code: a.code,
+          }))}
+        />
+        <Button
+          onClick={() => setNewModalOpen(true)}
+          data-testid="new-activity-button"
+        >
+          + Nova atividade
+        </Button>
+      </div>
+
       <Card className="mb-4">
         <div className="grid gap-3 md:grid-cols-4">
           <div className="md:col-span-2">
@@ -372,6 +393,14 @@ export function ActivitiesClient({
           </Button>
         </div>
       </Modal>
+
+      <NewActivityModal
+        open={newModalOpen}
+        onClose={() => setNewModalOpen(false)}
+        categories={categories}
+        phases={phases}
+        units={units}
+      />
     </>
   );
 }

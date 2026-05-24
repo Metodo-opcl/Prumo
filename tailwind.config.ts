@@ -51,10 +51,11 @@ const config: Config = {
       },
       borderRadius: {
         DEFAULT: '8px',
-        card: '12px',
+        card: '16px',
       },
       boxShadow: {
-        card: '0 1px 3px rgba(45, 74, 45, 0.08)',
+        card: '0 1px 3px rgba(45, 74, 45, 0.06), 0 4px 16px rgba(45, 74, 45, 0.06)',
+        modal: '0 8px 24px rgba(26, 26, 26, 0.18), 0 2px 8px rgba(26, 26, 26, 0.08)',
       },
     },
   },

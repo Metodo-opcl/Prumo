@@ -14,13 +14,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         ref={ref}
         aria-invalid={error || undefined}
         className={cn(
-          'w-full px-4 py-3 rounded bg-surface-card text-ink font-sans',
-          'border placeholder:text-ink-muted',
-          'transition-colors duration-150 resize-y min-h-[88px]',
+          'w-full px-4 py-3 rounded-xl bg-surface-card text-ink font-sans text-base',
+          'border-2 placeholder:text-ink-muted',
+          'transition-colors duration-150 resize-y min-h-[110px]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:border-primary',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           error &&
-            'border-danger focus-visible:ring-danger/40 focus-visible:border-danger',
+            'border-danger focus-visible:ring-2 focus-visible:ring-danger focus-visible:border-danger',
           className,
         )}
         {...props}

@@ -16,8 +16,8 @@ export interface ToggleProps {
 }
 
 /**
- * Switch acessivel (button role="switch" com aria-checked).
- * Sem dep externa.
+ * Switch acessível: button role="switch" + aria-checked.
+ * Dimensões generosas e thumb com sombra para parecer "elevado".
  */
 export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
   function Toggle(
@@ -36,7 +36,7 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
     const dims =
       size === 'sm'
         ? { track: 'h-5 w-9', thumb: 'h-4 w-4', on: 'translate-x-4' }
-        : { track: 'h-6 w-11', thumb: 'h-5 w-5', on: 'translate-x-5' };
+        : { track: 'h-7 w-12', thumb: 'h-6 w-6', on: 'translate-x-5' };
 
     return (
       <button
@@ -62,7 +62,7 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(
         <span
           aria-hidden="true"
           className={cn(
-            'inline-block rounded-full bg-surface-card shadow transform transition-transform duration-150',
+            'inline-block rounded-full bg-surface-card shadow-md transform transition-transform duration-150',
             dims.thumb,
             checked ? dims.on : 'translate-x-0.5',
           )}
